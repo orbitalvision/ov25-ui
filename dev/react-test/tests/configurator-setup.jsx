@@ -93,6 +93,11 @@ function App() {
           sessionId: 'fixture', revision: 1, validationRunId: 'fixture', checkedAt: 0, activeLayout: 'standard', shopDomain: 'fixture.myshopify.com', productId: '1',
         },
       } : undefined}
+      // `&themes`: a Shopify-like theme list, so Storefront selectors offers per-theme placements ("Placements for").
+      selectorThemes={params.has('themes') ? { themes: [
+        { id: 'gid://shopify/OnlineStoreTheme/101', label: 'Rise', live: true },
+        { id: 'gid://shopify/OnlineStoreTheme/102', label: 'OV25 – Copy of Rise', live: false },
+      ] } : undefined}
       className={guided ? 'h-full' : undefined}
       onSave={guided ? () => {} : undefined}
       useLocalPreview
