@@ -75,12 +75,17 @@ function App() {
   });
 
   // `?guided=standard|snap2|bedConfigurator`: guided mode in a portal-sized box with a host footer for Save.
-  const guided = params.get('guided');
+  const guided = ['standard', 'snap2', 'bedConfigurator'].includes(params.get('guided')) ? params.get('guided') : null;
+  const scopedTheme = !!guided && params.has('themes') && !fresh;
   const [footer, setFooter] = React.useState(null);
+  const [layout, setLayout] = React.useState(guided ?? 'standard');
+  const [saved, setSaved] = React.useState(null);
 
   const setup = (
     <ConfiguratorSetup
-      guidedSelection={guided ? { layout: guided, preset: 'in-page' } : undefined}
+      draftKey={`fixture:${guided ?? 'picker'}:${params.has('themes') ? 'themes' : 'default'}:${params.get('fresh') ?? 'saved'}`}
+      guidedSelection={guided ? { layout: guided, preset: guided === 'snap2' ? 'classic' : 'in-page' } : undefined}
+      onPreviewLayoutChange={setLayout}
       saveSlot={guided ? { container: footer } : undefined}
       // `&livePreview`: an open site preview that updates by itself and reports one missing placement.
       livePreview={params.has('livePreview') ? {
@@ -88,20 +93,20 @@ function App() {
         onAutoUpdate: (request) => console.log('[fixture] auto-update', request),
         availability: 'supported', status: 'ready', message: 'Your site preview is open and updates as you edit.',
         placementValidation: {
-          schemaVersion: 1, themeId: '1', template: 'product.ov25', viewport: { width: 1440, height: 900, mode: 'desktop' },
+          schemaVersion: 1, themeId: scopedTheme ? '102' : '101', template: 'product.ov25', viewport: { width: 1440, height: 900, mode: 'desktop' },
           checks: [{ key: 'price', selector: '.price', status: 'missing', matchCount: 0, issues: ['no-match'] }],
-          sessionId: 'fixture', revision: 1, validationRunId: 'fixture', checkedAt: 0, activeLayout: 'standard', shopDomain: 'fixture.myshopify.com', productId: '1',
+          sessionId: 'fixture', revision: 1, validationRunId: 'fixture', checkedAt: 0, activeLayout: layout, shopDomain: 'fixture.myshopify.com', productId: '1',
         },
       } : undefined}
       // `&themes`: a Shopify-like theme list, so Storefront selectors offers per-theme placements ("Placements for").
-      selectorThemes={params.has('themes') ? { themes: [
+      selectorThemes={params.has('themes') ? { currentThemeId: scopedTheme ? '102' : undefined, lockToCurrentTheme: scopedTheme, themes: [
         { id: 'gid://shopify/OnlineStoreTheme/101', label: 'Rise', live: true },
         { id: 'gid://shopify/OnlineStoreTheme/102', label: 'OV25 – Copy of Rise', live: false },
       ] } : undefined}
       className={guided ? 'h-full' : undefined}
-      onSave={guided ? () => {} : undefined}
+      onSave={guided ? setSaved : undefined}
       useLocalPreview
-      previewBaseUrl={new URLSearchParams(window.location.search).get('previewBaseUrl') || undefined}
+      previewBaseUrl={params.get('previewBaseUrl') || undefined}
       apiKey={demoDefaults ? undefined : {
         standard: DEMO_RETAILER_APIKEY,
         snap2: WHITEMEADOW_APIKEY,
@@ -113,6 +118,7 @@ function App() {
       initialConfig={fresh ? undefined : SAVED_CONFIG}
       storefrontIntegration={{
         status: 'ready',
+        readOnly: scopedTheme,
         platformLabel: 'Shopify integration',
         scopeLabel: 'fixture-store.myshopify.com · Store-wide',
         notice: 'Integration settings are supplied and stored by the host platform, separately from setup JSON.',
@@ -172,9 +178,14 @@ function App() {
   if (!guided) return setup;
   return (
     <div style={{ maxWidth: 1100, margin: '40px auto', padding: '0 16px' }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>Guided host page</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>Guided setup fixture</h1>
+      <p>Save captures the settings here. No changes are sent to Shopify.</p>
       <div style={{ height: 560, border: '1px solid #eaeaea', borderRadius: 14, overflow: 'hidden' }}>{setup}</div>
       <div ref={setFooter} data-host-footer style={{ display: 'flex', justifyContent: 'flex-end', padding: '12px 0' }} />
+      {saved && <details>
+        <summary>View settings captured on this page</summary>
+        <pre style={{ overflow: 'auto' }}>{JSON.stringify(saved, null, 2)}</pre>
+      </details>}
     </div>
   );
 }

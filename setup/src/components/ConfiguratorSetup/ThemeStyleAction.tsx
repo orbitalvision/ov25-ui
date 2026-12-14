@@ -152,9 +152,18 @@ export function ThemeStyleAction({ config, layout, settings, integration, compat
   // The stored label also names the template file the match read ("Savor — templates/product.json"); show only the theme.
   const matchedName = matchedLabel?.split(' — ')[0];
   const autoDone = useRef(false);
+  // Shopify keeps the context unverified while checking it. Once the check has failed,
+  // finish the automatic attempt so the merchant can retry without reloading the page.
+  const unverified = config.contextKey.endsWith(':unverified');
   useEffect(() => { if (!autoMatch) autoDone.current = false; }, [autoMatch]);
   useEffect(() => {
-    if (!guided || !autoMatch || autoDone.current || config.disabled || pending || requestRef.current || config.contextKey.endsWith(':unverified')) return;
+    if (!guided || !autoMatch || autoDone.current || config.disabled || pending || requestRef.current) return;
+    if (unverified) {
+      autoDone.current = true;
+      onAutoMatchEnd?.();
+      onMatchEnd?.(false, true);
+      return;
+    }
     void request(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `request` reads the current props when it runs
   // `pending` too: a run interrupted by a draft change (its request aborted) starts again.
@@ -165,21 +174,21 @@ export function ThemeStyleAction({ config, layout, settings, integration, compat
       ? <p className="ov25-theme-flow-note" role="status">Matched to {matchedName}.{onUndo && <> <button type="button" className="ov25-theme-step-undo" onClick={onUndo}>Undo</button></>}</p>
       : <p className="ov25-theme-flow-note">We’ll read your theme’s colours, buttons and fonts, and style the configurator to fit.</p>;
 
+  const guidedError = error || (unverified && !config.disabled ? config.message || 'The theme details could not be verified.' : undefined);
+  const guidedNotice = guided && !pending && (guidedError ? <div className="ov25-theme-step-auto-note">
+    <p role="alert" className="ov25-theme-step-error">{guidedError}</p>
+    <Button variant="outline" size="sm" disabled={config.disabled} onClick={() => void request()}><Palette className="h-4 w-4" />{unverified ? 'Check theme details again' : 'Try matching again'}</Button>
+  </div> : config.message && !config.disabled && <p role="status" className="ov25-theme-flow-note">{config.message}</p>);
+
   // The host's conversation owns the guided page; matching still uses the same lifecycle above.
   if (guided && inlineStorefrontTools && storefrontTools) return <section className="ov25-theme-step is-chat-page" aria-label="Automatic setup">
-    {error && !pending && <div className="ov25-theme-step-auto-note">
-      <p role="alert" className="ov25-theme-step-error">{error}</p>
-      <Button variant="outline" size="sm" disabled={config.disabled} onClick={() => void request()}><Palette className="h-4 w-4" />Try matching again</Button>
-    </div>}
+    {guidedNotice}
     {storefrontTools}
   </section>;
 
   return <section className={`ov25-theme-step ${guided ? 'is-guided' : ''}`} aria-label="Match my site">
     {/* Guided: matching is automatic, so it only speaks up when it couldn't match. */}
-    {guided && error && !pending && <div className="ov25-theme-step-auto-note">
-      <p role="alert" className="ov25-theme-step-error">{error}</p>
-      <Button variant="outline" size="sm" disabled={config.disabled} onClick={() => void request()}><Palette className="h-4 w-4" />Try matching again</Button>
-    </div>}
+    {guidedNotice}
     <ol className="ov25-theme-flow">
       {!guided && <li className="ov25-theme-flow-step" data-state={matched ? 'done' : 'current'}>
         <span className="ov25-theme-flow-num" aria-hidden="true">{matched ? <Check size={15} /> : 1}</span>

@@ -20,6 +20,52 @@ vi.mock('../../setup/src/components/ui/dialog', () => ({
 describe('ConfiguratorSetup preview layout reporting', () => {
   beforeEach(() => localStorage.clear());
 
+  it('lets a guided host without theme matching save the fresh Snap2 dialog and drawer preset', () => {
+    const onSave = vi.fn();
+    const footer = document.createElement('div');
+    const view = render(<ConfiguratorSetup hidePreview guidedSelection={{ layout: 'snap2', preset: 'classic' }} saveSlot={{ container: footer }} onSave={onSave} />);
+    const save = footer.querySelector('button')!;
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    expect(onSave.mock.calls[0][0].snap2.configurator.displayMode).toEqual({ desktop: 'modal', mobile: 'drawer' });
+    view.unmount();
+  });
+
+  it('ends an unverified match and lets the merchant recheck before starting analysis', async () => {
+    const onRequest = vi.fn().mockRejectedValueOnce(new Error('Theme details are ready.'))
+      .mockResolvedValueOnce({
+        schemaVersion: 1, source: { id: 'test', label: 'Redesign', kind: 'shopify-theme', fingerprint: 'abc', files: [] },
+        summary: 'Test', style: { '--ov25-text-color': '#123456' }, palette: [], warnings: [], generatedAt: '2026-10-27T12:00:00.000Z', method: 'source',
+      });
+    const onGuidedAutoMatchEnd = vi.fn();
+    const livePreview = { onRequest: vi.fn(), onDiscardWindow: vi.fn(), onPrepareWindow: vi.fn() };
+    const props = {
+      hidePreview: true, onGuidedAutoMatchEnd, livePreview, onSave: vi.fn(),
+      guidedSelection: { layout: 'standard' as const, preset: 'in-page' as const },
+      renderStorefrontTools: ({ page }: { page?: { advancedActions: React.ReactNode } }) => <div>{page?.advancedActions}</div>,
+    };
+    const unavailable = { contextKey: 'shop:unverified', onRequest, message: 'Theme lookup timed out.' };
+    const view = render(<ConfiguratorSetup {...props} guidedAutoMatch themeStyling={{ ...unavailable, disabled: true }} />);
+    expect(onGuidedAutoMatchEnd).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    view.rerender(<ConfiguratorSetup {...props} guidedAutoMatch themeStyling={unavailable} />);
+    expect(onGuidedAutoMatchEnd).toHaveBeenCalledOnce();
+    expect(livePreview.onDiscardWindow).toHaveBeenCalledOnce();
+    expect(onRequest).not.toHaveBeenCalled();
+    view.rerender(<ConfiguratorSetup {...props} themeStyling={unavailable} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Theme lookup timed out.');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Check theme details again' })));
+    expect(onRequest).toHaveBeenCalledOnce();
+    expect(livePreview.onPrepareWindow).not.toHaveBeenCalled();
+    view.rerender(<ConfiguratorSetup {...props} themeStyling={{ contextKey: 'shop:checked', onRequest, message: 'Theme details are ready.' }} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Theme details are ready.');
+    expect(onRequest).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Match my site again' }));
+    await waitFor(() => expect(livePreview.onRequest).toHaveBeenCalledOnce());
+    expect(onRequest).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
+
   it('offers the shared layout choices and reports the selected preset', () => {
     const onSelect = vi.fn();
     const view = render(<PresetCards layout="standard" selected="in-page" onSelect={onSelect} />);
@@ -28,6 +74,41 @@ describe('ConfiguratorSetup preview layout reporting', () => {
     expect(onSelect).toHaveBeenCalledWith('classic');
     view.rerender(<PresetCards layout="snap2" selected="classic" onSelect={onSelect} />);
     expect(screen.getByRole('radio', { name: /Classic/ })).toBeChecked();
+  });
+
+  it('limits guided placement edits to the draft theme even when themes load after Advanced setup opens', () => {
+    const onSave = vi.fn();
+    const props = {
+      hidePreview: true, onSave,
+      initialConfig: { standard: {
+        selectors: { gallery: '.default-gallery' },
+        themeSelectors: { '111': { gallery: '.live-gallery' }, '222': { gallery: '.draft-gallery' } },
+      } },
+      guidedSelection: { layout: 'standard' as const, preset: 'in-page' as const, resume: true },
+    };
+    const selectorThemes = { currentThemeId: 'gid://shopify/OnlineStoreTheme/222', lockToCurrentTheme: true, themes: [
+      { id: '111', label: 'Published', live: true }, { id: '222', label: 'Autumn', live: false },
+    ] };
+    const view = render(<ConfiguratorSetup {...props} selectorThemes={{ ...selectorThemes, themes: [] }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced setup' }));
+    expect(screen.queryByLabelText('Configurator container selector')).not.toBeInTheDocument();
+    view.rerender(<ConfiguratorSetup {...props} selectorThemes={selectorThemes} />);
+    expect(screen.getByText('Placements for Autumn')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Placements for theme' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Make these the default' })).not.toBeInTheDocument();
+    const gallery = screen.getByLabelText('Configurator container selector');
+    expect(gallery).toHaveValue('.draft-gallery');
+    expect(screen.getByLabelText('Configure button selector')).toBeDisabled();
+    fireEvent.change(gallery, { target: { value: '' } });
+    fireEvent.blur(gallery);
+    expect(gallery).toHaveValue('.default-gallery');
+    expect(gallery.closest('[data-ov25-selector-inherited]')?.querySelector('[role="switch"]')).toBeNull();
+    fireEvent.change(gallery, { target: { value: '.new-gallery' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave.mock.calls[0][0].standard).toMatchObject({
+      selectors: { gallery: '.default-gallery' },
+      themeSelectors: { '111': { gallery: '.live-gallery' }, '222': { gallery: '.new-gallery' } },
+    });
   });
 
   it('uses the guided preset and matches the site by itself each time it is asked to, without opening a tab', async () => {

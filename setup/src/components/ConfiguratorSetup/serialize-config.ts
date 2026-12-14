@@ -183,7 +183,7 @@ export function buildSerializableConfig(
     },
     // Custom products must not inherit the sofa/bed fixture imagery. Their
     // gallery can use host-provided images and the product's own auto cutouts.
-    images: overrides?.previewImages?.[layout] ?? (!usesDemoProduct || layout === 'snap2' ? [] : layout === 'bedConfigurator' ? ['https://app.ov25.ai/bed-config.jpg'] : DEMO_IMAGES),
+    images: overrides?.previewImages?.[layout] ?? (usesDemoProduct && layout === 'standard' ? DEMO_IMAGES : []),
   };
 
   const variableCSS = generateVariableCSS(settings.style);

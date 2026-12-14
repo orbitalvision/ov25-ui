@@ -30,7 +30,7 @@ describe('organisation products in the embedded setup preview', () => {
     const config = buildSerializableConfig('bedConfigurator', state.typeSettings.bedConfigurator, customPreview);
     expect(config.apiKey).toBe(DEFAULT_PREVIEW_API_KEY);
     expect(config.productLink).toBe(PREVIEW_PRODUCT_LINKS.bedConfigurator);
-    expect(config.images).toEqual(['https://app.ov25.ai/bed-config.jpg']);
+    expect(config.images).toEqual([]);
   });
 
   it.each(['standard', 'bedConfigurator'] as const)('does not show the fixture images for a custom %s product', (layout) => {

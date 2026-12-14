@@ -61,9 +61,10 @@ export interface ConfiguratorSetupProps {
   onGuidedAutoMatchEnd?: () => void;
   /**
    * Shopify hosts: the store's themes, enabling per-theme placement overrides in the editor.
-   * `currentThemeId` is the theme being set up (guided setup); hosts without themes omit this.
+   * `currentThemeId` is the theme being set up. Set `lockToCurrentTheme` if the host only saves
+   * placement overrides for that draft. Hosts without themes omit this.
    */
-  selectorThemes?: { themes: SelectorOverrideTheme[]; currentThemeId?: string };
+  selectorThemes?: { themes: SelectorOverrideTheme[]; currentThemeId?: string; lockToCurrentTheme?: boolean };
   /** Host-owned element (e.g. a wizard footer) that receives the only Save button, styled with `className`. */
   saveSlot?: { container: HTMLElement | null; className?: string };
   /** Label for every Save button, e.g. "Finalise" when saving ends the host's setup flow. Defaults to "Save". */
@@ -329,10 +330,9 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
   const continueToPreview = () => { setup.completeThemeStep(); setScreen('summary'); };
 
   const hideInlineSave = props.hideSaveButton || !!props.saveSlot;
-  // Guided step 5: until there are settings to show (saved before, saved now, or a match in the draft),
-  // only Match my site is available.
+  // A host without theme matching can save the guided preset directly.
   const [savedThisSession, setSavedThisSession] = useState(false);
-  const lockedUntilSettings = !!props.guidedSelection && !setup.initialSettings && !savedThisSession && !progress?.themeStyle;
+  const lockedUntilSettings = !!props.guidedSelection && !!props.themeStyling && !setup.initialSettings && !savedThisSession && !progress?.themeStyle;
   const guidedSaveDisabled = !!saveUnavailable || lockedUntilSettings;
   // Guided: the site preview comes first. Until it has been opened this visit (here, by an earlier click's tab, or on a
   // phone), the step shows only the preview buttons; Ask for changes, Fine-tune, Final check and Save appear once it has.
@@ -383,7 +383,8 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
     ? <LivePreviewAction simple primary={previewFirst} config={{ ...guidedPreviewConfig, label: previewFirst ? 'Open preview' : 'Preview site', disabled: guidedPreviewConfig.disabled || guidedSaveDisabled }} state={formState} />
     : <p role="status">Site preview is unavailable.</p>) : undefined;
   // A click: the preview tab may open now, and fills once the match applies.
-  const matchAgain = chatPage && props.themeStyling && !props.themeStyling.disabled
+  const canMatch = props.themeStyling && !props.themeStyling.disabled && !props.themeStyling.contextKey.endsWith(':unverified');
+  const matchAgain = chatPage && canMatch
     ? () => { props.livePreview?.onPrepareWindow?.(); setMatchingAgain(true); } : undefined;
   const advancedActions = props.guidedSelection ? <>
     {matchAgain && <Button variant="ghost" size="sm" disabled={matchingAgain || !!props.guidedAutoMatch} onClick={matchAgain}><Palette className="h-4 w-4" />Match my site again</Button>}
@@ -433,7 +434,7 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
           actions={advancedActions}
           autoMatch={!!props.guidedSelection && (!!props.guidedAutoMatch || matchingAgain)}
           onAutoMatchEnd={() => { setMatchingAgain(false); props.onGuidedAutoMatchEnd?.(); }}
-          onMatchStart={props.guidedSelection && props.livePreview && !props.livePreview.disabled ? () => props.livePreview?.onPrepareWindow?.() : undefined}
+          onMatchStart={canMatch && props.guidedSelection && props.livePreview && !props.livePreview.disabled ? () => props.livePreview?.onPrepareWindow?.() : undefined}
           // Every successful guided entry opens or updates the preview, including restored/automatic entries.
           onMatchEnd={props.guidedSelection ? (applied) => {
             if (applied) { setAutoPreview(true); setMatchedThisVisit(true); }
@@ -489,7 +490,15 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
             <Button variant="ghost" size="sm" onClick={() => setScreen('summary')}><ArrowLeft className="h-3.5 w-3.5" />Summary</Button>
             <Button variant="ghost" size="sm" onClick={changePreset}>Change preset</Button>
           </div>}
-          <ConfigPanel selectorThemes={selectorThemes?.themes} initialSelectorThemeId={selectorThemes?.currentThemeId} formState={formState} currentSettings={currentSettings} setLayout={setLayout} updateSettings={updateSettings} updateNested={updateNested} getExportJson={getExportJson} onSave={onSave} hideSaveButton={hideInlineSave} storefrontIntegration={props.storefrontIntegration} hideProductType saveDisabled={!!saveUnavailable} />
+          <ConfigPanel
+            selectorThemes={selectorThemes?.themes}
+            initialSelectorThemeId={selectorThemes?.currentThemeId}
+            lockToCurrentTheme={props.selectorThemes?.lockToCurrentTheme}
+            formState={formState} currentSettings={currentSettings} setLayout={setLayout}
+            updateSettings={updateSettings} updateNested={updateNested} getExportJson={getExportJson}
+            onSave={onSave} hideSaveButton={fullscreenEditor || hideInlineSave} storefrontIntegration={props.storefrontIntegration}
+            hideProductType saveDisabled={!!saveUnavailable}
+          />
           {saveUnavailable && <p role="alert" className="py-2 text-xs text-destructive">{saveUnavailable}</p>}
         </> : <>
           <div className="min-h-0 flex-1 overflow-auto py-6">

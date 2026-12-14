@@ -41,6 +41,7 @@ interface ConfigPanelProps {
   selectorThemes?: SelectorOverrideTheme[];
   /** Theme to edit first (guided setup's theme); defaults to "All themes". */
   initialSelectorThemeId?: string;
+  lockToCurrentTheme?: boolean;
 }
 
 const DEFAULT_SCOPE = 'default';
@@ -284,6 +285,7 @@ function SelectorControl({
   onToggle,
   onSelectorChange,
   inherited,
+  enabledByDefault,
   onReset,
 }: {
   selectorKey: keyof TypeSettings['selectors'];
@@ -293,12 +295,16 @@ function SelectorControl({
   onSelectorChange: (selector: string) => void;
   /** Theme scope only: true when this slot uses the default (no override for the theme). */
   inherited?: boolean;
+  /** An override can change an inherited selector, but cannot suppress it. */
+  enabledByDefault?: boolean;
   onReset?: () => void;
 }) {
   const inputId = `ov25-setup-selector-${selectorKey}`;
   return (
     <div className="min-w-0 space-y-2 rounded-lg border border-border bg-background p-2.5" data-ov25-selector-inherited={inherited || undefined}>
-      <SwitchRow label={label} checked={settings.enabled} onCheckedChange={onToggle} />
+      {enabledByDefault
+        ? <span className="text-sm text-foreground">{label}</span>
+        : <SwitchRow label={label} checked={settings.enabled} onCheckedChange={onToggle} />}
       <div className="min-w-0">
         <div className="mb-1 flex items-center justify-between gap-2">
           <Label htmlFor={inputId} className="text-[10px] text-muted-foreground">
@@ -310,8 +316,10 @@ function SelectorControl({
         <Input
           id={inputId}
           type="text"
+          disabled={inherited !== undefined && !settings.enabled}
           value={settings.selector}
           onChange={(event) => onSelectorChange(event.target.value)}
+          onBlur={() => { if (!settings.selector.trim()) onReset?.(); }}
           aria-label={`${label} selector`}
           className={`h-8 min-w-0 font-mono text-[11px] ${inherited ? 'text-muted-foreground' : ''}`}
         />
@@ -320,7 +328,7 @@ function SelectorControl({
   );
 }
 
-export function ConfigPanel({ formState, currentSettings, setLayout, updateSettings, updateNested, getExportJson, onSave, hideSaveButton, storefrontIntegration, hideProductType, saveDisabled, selectorThemes, initialSelectorThemeId }: ConfigPanelProps) {
+export function ConfigPanel({ formState, currentSettings, setLayout, updateSettings, updateNested, getExportJson, onSave, hideSaveButton, storefrontIntegration, hideProductType, saveDisabled, selectorThemes, initialSelectorThemeId, lockToCurrentTheme }: ConfigPanelProps) {
   const isSnap2 = formState.layout === 'snap2';
   const isBed = formState.layout === 'bedConfigurator';
   const showSnap2DesktopPositionControls = isSnap2 && currentSettings.configurator.displayModeDesktop === 'modal';
@@ -332,14 +340,18 @@ export function ConfigPanel({ formState, currentSettings, setLayout, updateSetti
     const initial = normalizeThemeId(initialSelectorThemeId);
     return initial && selectorThemes?.some(theme => normalizeThemeId(theme.id) === initial) ? initial : DEFAULT_SCOPE;
   });
-  const scopedThemeId = selectorThemes?.some(theme => normalizeThemeId(theme.id) === selectorScope && !theme.live) ? selectorScope : undefined;
+  // A guided host can only persist changes to the selected draft. Follow its selection even
+  // when the theme list arrives after the editor mounted, and never fall back to global edits.
+  const selectedThemeId = lockToCurrentTheme ? normalizeThemeId(initialSelectorThemeId) : selectorScope;
+  const scopedTheme = selectedThemeId && selectorThemes?.find(theme => normalizeThemeId(theme.id) === selectedThemeId && !theme.live);
+  const scopedThemeId = scopedTheme ? selectedThemeId : undefined;
   const shownSelectors = scopedThemeId ? effectiveSelectors(currentSettings, scopedThemeId) : currentSettings.selectors;
   const setOverride = (key: keyof TypeSettings['selectors'], value: TypeSettings['selectors'][typeof key] | undefined) => {
     updateSettings('themeSelectors', setThemeSelectorOverride(currentSettings, scopedThemeId!, key, value).themeSelectors);
   };
 
   // A theme with overrides was published: older plugins still read the defaults, so offer to promote them.
-  const liveThemeWithOverrides = selectorThemes?.find(theme => theme.live && hasThemeSelectorOverrides(currentSettings, theme.id));
+  const liveThemeWithOverrides = !lockToCurrentTheme && selectorThemes?.find(theme => theme.live && hasThemeSelectorOverrides(currentSettings, theme.id));
   const makeLiveDefault = () => {
     if (!liveThemeWithOverrides) return;
     const promoted = promoteThemeSelectors(currentSettings, liveThemeWithOverrides.id);
@@ -348,7 +360,7 @@ export function ConfigPanel({ formState, currentSettings, setLayout, updateSetti
   };
 
   const handleSelectorToggle = (key: keyof TypeSettings['selectors'], enabled: boolean) => {
-    if (scopedThemeId) return setOverride(key, { ...shownSelectors[key], enabled });
+    if (scopedThemeId) return setOverride(key, enabled ? { ...shownSelectors[key], enabled } : undefined);
     updateNested('selectors', key, { ...currentSettings.selectors[key], enabled });
   };
 
@@ -581,7 +593,10 @@ export function ConfigPanel({ formState, currentSettings, setLayout, updateSetti
                 title="Storefront selectors"
                 description="Choose the existing page elements OV25 should use or replace. These values are saved in setup JSON."
               >
-                {!!selectorThemes?.length && <div className="flex min-w-0 items-center justify-between gap-2" data-ov25-selector-theme-scope>
+                {lockToCurrentTheme && (scopedTheme
+                  ? <p className="text-xs font-medium">Placements for {scopedTheme.label}</p>
+                  : <p role="status" className="text-xs">Placements are unavailable for this theme.</p>)}
+                {!lockToCurrentTheme && !!selectorThemes?.length && <div className="flex min-w-0 items-center justify-between gap-2" data-ov25-selector-theme-scope>
                   <Label className="text-xs">Placements for</Label>
                   <Select value={selectorScope} onValueChange={setSelectorScope}>
                     <SelectTrigger className="h-8 min-w-0 max-w-[60%] text-xs" aria-label="Placements for theme"><SelectValue /></SelectTrigger>
@@ -595,8 +610,8 @@ export function ConfigPanel({ formState, currentSettings, setLayout, updateSetti
                   {liveThemeWithOverrides.label} is now live and has its own placements. Make them the default so every version of the OV25 plugin uses them.
                   <Button type="button" variant="outline" size="sm" className="mt-2 h-7 w-full text-[11px]" onClick={makeLiveDefault}>Make these the default</Button>
                 </div>}
-                {scopedThemeId && <p className="text-[11px] leading-relaxed text-muted-foreground">Changes here only apply to this theme. Other themes keep the default.</p>}
-                {ELEMENT_TOGGLES.map(({ key, label }) => (
+                {scopedThemeId && <p className="text-[11px] leading-relaxed text-muted-foreground">Changes here only apply to this theme. Placements enabled by default stay enabled.</p>}
+                {(!lockToCurrentTheme || scopedThemeId) && ELEMENT_TOGGLES.map(({ key, label }) => (
                   <SelectorControl
                     key={`${scopedThemeId ?? DEFAULT_SCOPE}:${key}`}
                     selectorKey={key}
@@ -604,7 +619,7 @@ export function ConfigPanel({ formState, currentSettings, setLayout, updateSetti
                     settings={shownSelectors[key]}
                     onToggle={(enabled) => handleSelectorToggle(key, enabled)}
                     onSelectorChange={(selector) => handleSelectorChange(key, selector)}
-                    {...(scopedThemeId ? { inherited: !themeSelectorOverride(currentSettings, scopedThemeId, key), onReset: () => setOverride(key, undefined) } : {})}
+                    {...(scopedThemeId ? { inherited: !themeSelectorOverride(currentSettings, scopedThemeId, key), enabledByDefault: currentSettings.selectors[key].enabled, onReset: () => setOverride(key, undefined) } : {})}
                   />
                 ))}
               </SettingsSection>
