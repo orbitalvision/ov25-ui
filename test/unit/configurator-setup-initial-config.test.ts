@@ -33,8 +33,8 @@ describe('ConfiguratorSetup inline-sticky display mode', () => {
       },
     } as unknown as Partial<TypeSettings>;
 
-    const fresh = mergeStoredTypeSettings(DEFAULT_TYPE_SETTINGS.standard, undefined);
-    const merged = mergeStoredTypeSettings(DEFAULT_TYPE_SETTINGS.standard, legacySettings);
+    const fresh = mergeStoredTypeSettings('standard', undefined);
+    const merged = mergeStoredTypeSettings('standard', legacySettings);
 
     expect(fresh.selectors).not.toHaveProperty('header');
     expect(fresh.selectors).not.toHaveProperty('desktopCarousel');
@@ -231,6 +231,15 @@ describe('ConfiguratorSetup preview overrides', () => {
 });
 
 describe('ConfiguratorSetup Snap2 export', () => {
+  it('shows the same display modes that a legacy dashboard draft exports', () => {
+    const draft = { configurator: { ...DEFAULT_TYPE_SETTINGS.snap2.configurator, displayModeDesktop: 'sheet', displayModeMobile: 'drawer' } } as const;
+    const snap2 = mergeStoredTypeSettings('snap2', draft);
+    expect(snap2.configurator.displayModeDesktop).toBe('modal');
+    expect(snap2.configurator.displayModeMobile).toBe('drawer');
+    expect(buildSerializableConfig('snap2', snap2).configurator?.displayMode).toEqual({ desktop: 'modal', mobile: 'drawer' });
+    expect(mergeStoredTypeSettings('standard', draft).configurator.displayModeDesktop).toBe('sheet');
+  });
+
   it('defaults Snap2 display modes to dialog/modal', () => {
     const state = buildFormStateFromInitialPayload({});
     const settings = state.typeSettings.snap2;

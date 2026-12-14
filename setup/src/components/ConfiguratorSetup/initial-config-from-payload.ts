@@ -38,7 +38,7 @@ function normalizePosition<T extends string>(value: unknown, allowed: readonly T
   return allowed.includes(normalized as T) ? (normalized as T) : fallback;
 }
 
-function normalizeDesktopDisplayMode(
+export function normalizeDesktopDisplayMode(
   layout: LayoutType,
   value: unknown,
   fallback: TypeSettings['configurator']['displayModeDesktop'],
@@ -64,7 +64,7 @@ function mobileDisplayModeFallbackFromDesktop(
   return fallback;
 }
 
-function normalizeMobileDisplayMode(
+export function normalizeMobileDisplayMode(
   layout: LayoutType,
   value: unknown,
   fallback: TypeSettings['configurator']['displayModeMobile'],

@@ -26,6 +26,23 @@ describe('ConfiguratorSetup preview layout reporting', () => {
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'Style' }), { button: 0 });
   }
 
+  it('lets the host choose a preview URL from the active draft without changing the saved settings', () => {
+    const cssString = ':host { --ov25-configurator-iframe-background-color: #abcdef; }';
+    localStorage.setItem('ov25-configurator-setup', JSON.stringify({
+      layout: 'standard', typeSettings: { standard: { branding: { cssString } }, snap2: {} },
+    }));
+    const preview = 'https://example.org/configurator-preview';
+    const { container } = render(<ConfiguratorSetup advancedOnly
+      previewBaseUrl={({ branding }) => branding?.cssString ? preview : preview + '?gradient=stone'}
+    />);
+    const src = () => container.querySelector('iframe')?.getAttribute('src');
+    expect(src()).toBe(preview);
+    fireEvent.click(screen.getByRole('button', { name: /Snap2/ }));
+    expect(src()).toBe(preview + '?gradient=stone');
+    fireEvent.click(screen.getByRole('button', { name: /Standard/ }));
+    expect(src()).toBe(preview);
+  });
+
   it.each([false, true])('opens the manual editor directly and keeps the host controls (saved = %s)', (saved) => {
     const onSave = vi.fn();
     render(<ConfiguratorSetup hidePreview advancedOnly onSave={onSave}

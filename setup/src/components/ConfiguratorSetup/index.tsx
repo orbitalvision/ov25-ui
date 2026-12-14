@@ -8,6 +8,7 @@ import { useConfiguratorSetup } from './useConfiguratorSetup';
 import type { ConfiguratorSetupOverrides, ConfiguratorSetupPayload } from './useConfiguratorSetup';
 import { ConfigPanel, ProductTypeSelector, SetupSaveControls } from './ConfigPanel';
 import { PreviewArea } from './PreviewArea';
+import type { SerializableInjectConfig } from './preview-config-serializable';
 import { PresetPicker } from './PresetPicker';
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -30,7 +31,8 @@ export interface ConfiguratorSetupProps {
   productLink?: ConfiguratorSetupOverrides['productLink'];
   /** Optional gallery images for each host-selected preview product. */
   previewImages?: ConfiguratorSetupOverrides['previewImages'];
-  previewBaseUrl?: string;
+  /** The host can choose a preview URL based on the active layout's styling. */
+  previewBaseUrl?: string | ((config: SerializableInjectConfig) => string);
   /** Use the local demo when running locally; previewBaseUrl takes precedence. */
   useLocalPreview?: boolean;
   initialConfig?: ConfiguratorSetupPayload;
@@ -491,7 +493,13 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
       <Button variant="outline" onClick={() => setScreen('editor')}><SlidersHorizontal className="h-4 w-4" />Advanced setup</Button>
       <SetupSaveControls formState={formState} getExportJson={getExportJson} onSave={onSave} label={props.saveLabel} hideSaveButton={hideInlineSave} saveDisabled={!!saveUnavailable} />
     </main> : <div className={`ov25-setup-layout ${props.hidePreview ? 'ov25-setup-no-preview' : ''}`}>
-      {!props.hidePreview && <main className="ov25-setup-preview"><PreviewArea serializableConfig={serializableConfig} previewBaseUrl={props.previewBaseUrl} useLocalPreview={props.useLocalPreview} /></main>}
+      {!props.hidePreview && <main className="ov25-setup-preview">
+        <PreviewArea
+          serializableConfig={serializableConfig}
+          previewBaseUrl={typeof props.previewBaseUrl === 'function' ? props.previewBaseUrl(serializableConfig) : props.previewBaseUrl}
+          useLocalPreview={props.useLocalPreview}
+        />
+      </main>}
       <aside className="ov25-setup-sidebar">
         {/* Guided setup chose the type and preset in earlier steps, so they aren't changed here. */}
         {!props.guidedSelection && <ProductTypeSelector layout={formState.layout} onChange={setLayout} />}

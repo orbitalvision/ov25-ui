@@ -12,7 +12,7 @@ import type {
 import { DEFAULT_FORM_STATE } from './types';
 import type { SerializableInjectConfig } from './preview-config-serializable';
 import { generateVariableCSS, generateElementCSS } from '../../lib/config/configurator-style-variables';
-import type { ConfiguratorSetupPayload } from './initial-config-from-payload';
+import { normalizeDesktopDisplayMode, normalizeMobileDisplayMode, type ConfiguratorSetupPayload } from './initial-config-from-payload';
 import { formStringReplacementsToSerializable } from '../../lib/string-replacements-config';
 
 export type { ConfiguratorSetupPayload };
@@ -57,19 +57,6 @@ function resolvePreviewOverride(
   return override?.[layout] || fallback;
 }
 
-function normalizeSnap2DesktopDisplayMode(displayMode: unknown): 'inline' | 'modal' {
-  return typeof displayMode === 'string' && displayMode.trim().toLowerCase() === 'inline'
-    ? 'inline'
-    : 'modal';
-}
-
-function normalizeSnap2MobileDisplayMode(displayMode: unknown): 'inline' | 'drawer' | 'modal' {
-  const normalized = typeof displayMode === 'string' ? displayMode.trim().toLowerCase() : '';
-  return normalized === 'inline' || normalized === 'drawer'
-    ? normalized
-    : 'modal';
-}
-
 export function buildSerializableConfig(
   layout: PreviewLayoutType,
   settings: TypeSettings,
@@ -85,10 +72,10 @@ export function buildSerializableConfig(
   const parsedHideOptions = parseVariantHideOptionsCsv(settings.configurator.variantHideOptionsCsv);
   const isSnap2 = layout === 'snap2';
   const displayModeDesktop = isSnap2
-    ? normalizeSnap2DesktopDisplayMode(settings.configurator.displayModeDesktop)
+    ? normalizeDesktopDisplayMode(layout, settings.configurator.displayModeDesktop, 'modal')
     : settings.configurator.displayModeDesktop;
   const displayModeMobile = isSnap2
-    ? normalizeSnap2MobileDisplayMode(settings.configurator.displayModeMobile)
+    ? normalizeMobileDisplayMode(layout, settings.configurator.displayModeMobile, 'modal')
     : settings.configurator.displayModeMobile;
   const hasSnap2PureInlineDisplayMode =
     isSnap2 &&

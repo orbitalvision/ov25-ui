@@ -8,6 +8,8 @@ import { DEFAULT_FORM_STATE, DEFAULT_TYPE_SETTINGS } from './types';
 import {
   buildFormStateFromInitialPayload,
   hasMeaningfulInitialConfig,
+  normalizeDesktopDisplayMode,
+  normalizeMobileDisplayMode,
   normalizeSelectionDetailsMobileMode,
   selectionDetailsMobileFallbackFromDesktop,
   type ConfiguratorSetupPayload,
@@ -32,7 +34,6 @@ const EXPORT_MESSAGE_TYPE = 'OV25_CONFIGURATOR_SETTINGS';
 export interface ConfiguratorSetupOverrides extends ConfiguratorSetupSerializableOverrides {
   /** Host-owned identity for drafts whose initial JSON may be identical across targets. */
   draftKey?: string;
-  previewBaseUrl?: string;
   initialConfig?: ConfiguratorSetupPayload;
   onSave?: (payload: ConfiguratorSetupPayload) => void;
   hidePreview?: boolean;
@@ -40,9 +41,10 @@ export interface ConfiguratorSetupOverrides extends ConfiguratorSetupSerializabl
 }
 
 export function mergeStoredTypeSettings(
-  defaults: TypeSettings,
+  layout: PreviewLayoutType,
   saved: Partial<TypeSettings> | undefined,
 ): TypeSettings {
+  const defaults = DEFAULT_TYPE_SETTINGS[layout];
   if (!saved) return defaults;
   const savedSelectionDetailsDesktop =
     saved.configurator?.selectionDetailsDisplayModeDesktop ?? 'none';
@@ -66,6 +68,9 @@ export function mergeStoredTypeSettings(
     configurator: {
       ...defaults.configurator,
       ...saved.configurator,
+      // Older dashboard drafts used "sheet" for Snap2. The controls must match the preview and export.
+      displayModeDesktop: normalizeDesktopDisplayMode(layout, saved.configurator?.displayModeDesktop, defaults.configurator.displayModeDesktop),
+      displayModeMobile: normalizeMobileDisplayMode(layout, saved.configurator?.displayModeMobile, defaults.configurator.displayModeMobile),
       selectionDetailsDisplayModeDesktop: savedSelectionDetailsDesktop,
       selectionDetailsDisplayModeMobile: savedSelectionDetailsMobile,
     },
@@ -123,18 +128,9 @@ function readSavedState(storageKey: string): ConfiguratorSetupFormState | null {
         // The presence of a stored form state makes omitted layouts legacy.
         // Merge an empty object so new feature defaults are not silently
         // enabled when an older partial draft is opened and saved.
-        standard: mergeStoredTypeSettings(
-          DEFAULT_TYPE_SETTINGS.standard,
-          parsed.typeSettings?.standard ?? {},
-        ),
-        snap2: mergeStoredTypeSettings(
-          DEFAULT_TYPE_SETTINGS.snap2,
-          parsed.typeSettings?.snap2 ?? {},
-        ),
-        bedConfigurator: mergeStoredTypeSettings(
-          DEFAULT_TYPE_SETTINGS.bedConfigurator,
-          parsed.typeSettings?.bedConfigurator ?? {},
-        ),
+        standard: mergeStoredTypeSettings('standard', parsed.typeSettings?.standard ?? {}),
+        snap2: mergeStoredTypeSettings('snap2', parsed.typeSettings?.snap2 ?? {}),
+        bedConfigurator: mergeStoredTypeSettings('bedConfigurator', parsed.typeSettings?.bedConfigurator ?? {}),
       },
     };
   } catch {
