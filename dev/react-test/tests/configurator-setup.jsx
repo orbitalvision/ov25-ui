@@ -75,7 +75,9 @@ function App() {
   });
 
   // `?guided=standard|snap2|bedConfigurator`: guided mode in a portal-sized box with a host footer for Save.
-  const guided = ['standard', 'snap2', 'bedConfigurator'].includes(params.get('guided')) ? params.get('guided') : null;
+  // `?advancedOnly` reproduces the portal fallback without requiring a connected store.
+  const advancedOnly = params.has('advancedOnly');
+  const guided = !advancedOnly && ['standard', 'snap2', 'bedConfigurator'].includes(params.get('guided')) ? params.get('guided') : null;
   const scopedTheme = !!guided && params.has('themes') && !fresh;
   const [footer, setFooter] = React.useState(null);
   const [layout, setLayout] = React.useState(guided ?? 'standard');
@@ -83,12 +85,13 @@ function App() {
 
   const setup = (
     <ConfiguratorSetup
-      draftKey={`fixture:${guided ?? 'picker'}:${params.has('themes') ? 'themes' : 'default'}:${params.get('fresh') ?? 'saved'}`}
+      draftKey={`fixture:${advancedOnly ? 'advanced' : guided ?? 'picker'}:${params.has('themes') ? 'themes' : 'default'}:${params.get('fresh') ?? 'saved'}`}
+      advancedOnly={advancedOnly}
       guidedSelection={guided ? { layout: guided, preset: guided === 'snap2' ? 'classic' : 'in-page' } : undefined}
       onPreviewLayoutChange={setLayout}
       saveSlot={guided ? { container: footer } : undefined}
       // `&livePreview`: an open site preview that updates by itself and reports one missing placement.
-      livePreview={params.has('livePreview') ? {
+      livePreview={!advancedOnly && params.has('livePreview') ? {
         onRequest: (request) => console.log('[fixture] open preview', request),
         onAutoUpdate: (request) => console.log('[fixture] auto-update', request),
         availability: 'supported', status: 'ready', message: 'Your site preview is open and updates as you edit.',
@@ -99,12 +102,12 @@ function App() {
         },
       } : undefined}
       // `&themes`: a Shopify-like theme list, so Storefront selectors offers per-theme placements ("Placements for").
-      selectorThemes={params.has('themes') ? { currentThemeId: scopedTheme ? '102' : undefined, lockToCurrentTheme: scopedTheme, themes: [
+      selectorThemes={!advancedOnly && params.has('themes') ? { currentThemeId: scopedTheme ? '102' : undefined, lockToCurrentTheme: scopedTheme, themes: [
         { id: 'gid://shopify/OnlineStoreTheme/101', label: 'Rise', live: true },
         { id: 'gid://shopify/OnlineStoreTheme/102', label: 'OV25 – Copy of Rise', live: false },
       ] } : undefined}
-      className={guided ? 'h-full' : undefined}
-      onSave={guided ? setSaved : undefined}
+      className={guided || advancedOnly ? 'h-full' : undefined}
+      onSave={guided || advancedOnly ? setSaved : undefined}
       useLocalPreview
       previewBaseUrl={params.get('previewBaseUrl') || undefined}
       apiKey={demoDefaults ? undefined : {
@@ -175,10 +178,10 @@ function App() {
       }}
     />
   );
-  if (!guided) return setup;
+  if (!guided && !advancedOnly) return setup;
   return (
     <div style={{ maxWidth: 1100, margin: '40px auto', padding: '0 16px' }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>Guided setup fixture</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>{advancedOnly ? 'Advanced' : 'Guided'} setup fixture</h1>
       <p>Save captures the settings here. No changes are sent to Shopify.</p>
       <div style={{ height: 560, border: '1px solid #eaeaea', borderRadius: 14, overflow: 'hidden' }}>{setup}</div>
       <div ref={setFooter} data-host-footer style={{ display: 'flex', justifyContent: 'flex-end', padding: '12px 0' }} />
