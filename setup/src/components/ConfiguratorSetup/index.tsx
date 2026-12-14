@@ -1,4 +1,4 @@
-import { mergeSerializableIntoTypeSettings } from './initial-config-from-payload';
+import { buildFormStateFromInitialPayload, hasMeaningfulInitialConfig, mergeSerializableIntoTypeSettings } from './initial-config-from-payload';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { effectiveSelectors, pruneThemeSelectorsInPayload, setThemeSelectorOverride, THEME_SELECTORS_FEATURE, type SelectorOverrideTheme } from './theme-selector-overrides';
@@ -48,6 +48,10 @@ export interface ConfiguratorSetupProps {
   /** Reports the hydrated product type so hosts can select its matching preview product. */
   onPreviewLayoutChange?: (layout: PreviewLayoutType) => void;
   compatibility?: ConfiguratorSetupCompatibility;
+  /** Start and stay in the manual editor when the host cannot offer guided setup. */
+  advancedOnly?: boolean;
+  /** Server-confirmed layout payload for compatibility checks when Advanced restores editor state separately. */
+  compatibilityBaseline?: Partial<ConfiguratorSetupPayload>;
   /** Optional host-owned theme analysis; suggestions only change the local draft on approval. */
   themeStyling?: ConfiguratorSetupThemeStyling;
   /**
@@ -261,7 +265,14 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
   const [finalCheckContainer, setFinalCheckContainer] = useState<HTMLDivElement | null>(null);
   const [matchUndo, setMatchUndo] = useState<{ layout: PreviewLayoutType; settings: TypeSettings; progress: NonNullable<ConfiguratorSetupFormState['setupProgress']>[PreviewLayoutType]; integration: [string, string][] }>();
   const defaultScreen = !progress?.configured ? 'picker' : props.themeStyling && progress.themeStep === 'pending' ? 'theme' : 'summary';
-  const activeScreen = screen === 'theme' && !props.themeStyling ? 'summary' : screen ?? defaultScreen;
+  const advancedOnly = props.advancedOnly && !props.guidedSelection;
+  // The host can restore _formState through local storage. Only its separately supplied
+  // server payload proves an unsupported feature was already saved on this target.
+  const savedSettings = useMemo(() => {
+    if (setup.initialSettings || !advancedOnly || !hasMeaningfulInitialConfig(props.compatibilityBaseline)) return setup.initialSettings;
+    return buildFormStateFromInitialPayload(props.compatibilityBaseline).typeSettings;
+  }, [setup.initialSettings, advancedOnly, props.compatibilityBaseline]);
+  const activeScreen = advancedOnly ? 'editor' : screen === 'theme' && !props.themeStyling ? 'summary' : screen ?? defaultScreen;
   const onboarding = activeScreen === 'picker' || activeScreen === 'theme';
 
   useEffect(() => {
@@ -308,7 +319,7 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
   const serializableConfig = useMemo(() => buildSerializableConfig(formState.layout, currentSettings, overrides), [formState.layout, currentSettings, overrides]);
   const existing = setup.initialSettings?.[formState.layout];
   const candidateUnavailable = describeUnsupportedFeatures(unsupportedSetupFeatures(candidateSettings, props.compatibility, existing));
-  const saveUnavailable = describeUnsupportedFeatures([...new Set((Object.keys(formState.typeSettings) as PreviewLayoutType[]).flatMap((layout) => formState.setupProgress?.[layout]?.configured ? unsupportedSetupFeatures(formState.typeSettings[layout], props.compatibility, setup.initialSettings?.[layout]) : []))]);
+  const saveUnavailable = describeUnsupportedFeatures([...new Set((Object.keys(formState.typeSettings) as PreviewLayoutType[]).flatMap((layout) => formState.setupProgress?.[layout]?.configured ? unsupportedSetupFeatures(formState.typeSettings[layout], props.compatibility, savedSettings?.[layout]) : []))]);
   const preset = getSetupPresets(formState.layout).find((entry) => entry.id === progress?.presetId);
   const customised = !!progress?.presentationFingerprint && progress.presentationFingerprint !== presentationFingerprint(currentSettings);
   const keepsThemeStyle = !!progress?.themeStyle || Object.keys(currentSettings.style).some(isThemeStyleVariable);
@@ -486,11 +497,12 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
         {!props.guidedSelection && <ProductTypeSelector layout={formState.layout} onChange={setLayout} />}
         {activeScreen === 'editor' ? <>
           {/* Guided setup returns from the full-screen bar above. */}
-          {!fullscreenEditor && <div className="flex shrink-0 items-center justify-between py-2">
+          {!fullscreenEditor && !advancedOnly && <div className="flex shrink-0 items-center justify-between py-2">
             <Button variant="ghost" size="sm" onClick={() => setScreen('summary')}><ArrowLeft className="h-3.5 w-3.5" />Summary</Button>
             <Button variant="ghost" size="sm" onClick={changePreset}>Change preset</Button>
           </div>}
           <ConfigPanel
+            legacyStyleBaseline={advancedOnly ? savedSettings?.[formState.layout] ?? null : undefined}
             selectorThemes={selectorThemes?.themes}
             initialSelectorThemeId={selectorThemes?.currentThemeId}
             lockToCurrentTheme={props.selectorThemes?.lockToCurrentTheme}

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ConfiguratorSetup from '../../setup/src/components/ConfiguratorSetup';
 import { PresetCards } from '../../setup/src/components/ConfiguratorSetup/PresetCards';
 import { buildFormStateFromInitialPayload } from '../../setup/src/components/ConfiguratorSetup/initial-config-from-payload';
@@ -19,6 +19,67 @@ vi.mock('../../setup/src/components/ui/dialog', () => ({
 
 describe('ConfiguratorSetup preview layout reporting', () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  function openStyleTab() {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Style' }), { button: 0 });
+  }
+
+  it.each([false, true])('opens the manual editor directly and keeps the host controls (saved = %s)', (saved) => {
+    const onSave = vi.fn();
+    render(<ConfiguratorSetup hidePreview advancedOnly onSave={onSave}
+      previewToolbar={<button>Choose product</button>}
+      initialConfig={saved ? { standard: { selectors: { gallery: '.existing-gallery' } } } : undefined}
+    />);
+    expect(screen.getByRole('button', { name: 'Choose product' })).toBeEnabled();
+    expect(screen.queryByText('Choose a preset')).not.toBeInTheDocument();
+    expect(screen.queryByText('Change preset')).not.toBeInTheDocument();
+    expect(screen.queryByText('Summary')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Snap2/ }));
+    expect(screen.queryByText('Choose a preset')).not.toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledOnce();
+    if (saved) expect(onSave.mock.calls[0][0].standard.selectors.gallery).toBe('.existing-gallery');
+  });
+
+  it('keeps server-confirmed fonts and styles when Advanced restores editor state separately', () => {
+    const fonts = [{ family: 'Example', url: 'https://example.org/font.woff2' }];
+    const saved = { standard: { selectors: {}, branding: { fonts, cssString: ':host { --ov25-selected-text-color: #123456; }' } } };
+    const form = buildFormStateFromInitialPayload(saved);
+    form.typeSettings.standard.style['--ov25-text-color'] = '#555555';
+    localStorage.setItem('ov25-configurator-setup', JSON.stringify(form));
+    const onSave = vi.fn();
+    render(<ConfiguratorSetup hidePreview advancedOnly compatibilityBaseline={saved} onSave={onSave} />);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    openStyleTab();
+    expect(screen.getByText('Viewer background')).toBeInTheDocument();
+    expect(screen.queryByText('Overlay hover fill')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Typography/ }));
+    expect(screen.getByText('Body font')).toBeInTheDocument();
+    expect(screen.queryByText('Heading font')).not.toBeInTheDocument();
+    expect(screen.queryByText('Add font file')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset all styles' }));
+    fireEvent.change(screen.getByLabelText('Logo URL'), { target: { value: 'https://example.org/logo.png' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave.mock.calls[0][0].standard.branding).toEqual({
+      logoURL: 'https://example.org/logo.png', fonts,
+      cssString: expect.stringContaining('--ov25-selected-text-color: #123456;'),
+    });
+    expect(onSave.mock.calls[0][0].standard.branding.cssString).not.toContain('#555555');
+  });
+
+  it('keeps unsupported local-only additions blocked until the merchant resets them', () => {
+    const form = buildFormStateFromInitialPayload(undefined);
+    form.typeSettings.standard.style['--ov25-selected-text-color'] = '#123456';
+    localStorage.setItem('ov25-configurator-setup', JSON.stringify(form));
+    render(<ConfiguratorSetup hidePreview advancedOnly onSave={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    openStyleTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset all styles' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
 
   it('lets a guided host without theme matching save the fresh Snap2 dialog and drawer preset', () => {
     const onSave = vi.fn();

@@ -25,6 +25,7 @@ import type { StorefrontIntegrationConfig } from '../storefront-integration';
 interface ConfigPanelProps {
   formState: ConfiguratorSetupFormState;
   currentSettings: TypeSettings;
+  legacyStyleBaseline?: TypeSettings | null;
   setLayout: (layout: PreviewLayoutType) => void;
   updateSettings: <K extends keyof TypeSettings>(key: K, value: TypeSettings[K]) => void;
   updateNested: (section: keyof TypeSettings, key: string, value: unknown) => void;
@@ -328,7 +329,7 @@ function SelectorControl({
   );
 }
 
-export function ConfigPanel({ formState, currentSettings, setLayout, updateSettings, updateNested, getExportJson, onSave, hideSaveButton, storefrontIntegration, hideProductType, saveDisabled, selectorThemes, initialSelectorThemeId, lockToCurrentTheme }: ConfigPanelProps) {
+export function ConfigPanel({ formState, currentSettings, legacyStyleBaseline, setLayout, updateSettings, updateNested, getExportJson, onSave, hideSaveButton, storefrontIntegration, hideProductType, saveDisabled, selectorThemes, initialSelectorThemeId, lockToCurrentTheme }: ConfigPanelProps) {
   const isSnap2 = formState.layout === 'snap2';
   const isBed = formState.layout === 'bedConfigurator';
   const showSnap2DesktopPositionControls = isSnap2 && currentSettings.configurator.displayModeDesktop === 'modal';
@@ -645,7 +646,7 @@ export function ConfigPanel({ formState, currentSettings, setLayout, updateSetti
       </TabsContent>
 
       <TabsContent value="style" className="mt-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <StylePanel currentSettings={currentSettings} updateSettings={updateSettings} updateNested={updateNested} />
+        <StylePanel currentSettings={currentSettings} legacyStyleBaseline={legacyStyleBaseline} updateSettings={updateSettings} updateNested={updateNested} />
       </TabsContent>
 
       {storefrontIntegration && (
