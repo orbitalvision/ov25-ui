@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TYPE_SETTINGS, type PreviewLayoutType } from '../../setup/src/components/ConfiguratorSetup/types';
-import { PRESET_BASELINE } from '../../setup/src/components/ConfiguratorSetup/preset-baseline';
 import { SETUP_PRESETS, getPresetSettings, applySetupPreset } from '../../setup/src/components/ConfiguratorSetup/presets';
 import { LEGACY_SETUP_FEATURES, requiredSetupFeatures, unsupportedSetupFeatures } from '../../setup/src/components/ConfiguratorSetup/compatibility';
 import { buildConfiguratorSetupPayload } from '../../setup/src/components/ConfiguratorSetup/serialize-config';
@@ -8,30 +7,31 @@ import { buildFormStateFromInitialPayload } from '../../setup/src/components/Con
 import { extractThemeButtonAnimations, mergeThemeButtonAnimationCss, type ThemeButtonAnimation } from '../../setup/src/components/ConfiguratorSetup/button-animations';
 
 const layouts: PreviewLayoutType[] = ['standard', 'snap2', 'bedConfigurator'];
-function leafPaths(value: object, prefix = ''): string[] {
-  return Object.entries(value).flatMap(([key, v]) => v && typeof v === 'object' && Object.keys(v).length ? leafPaths(v, `${prefix}${key}.`) : [`${prefix}${key}`]).sort();
-}
 
 describe('setup preset catalogue', () => {
   for (const layout of layouts) {
-    it(`${layout}: accounts for every setting without inheriting future defaults`, () => {
-      expect(leafPaths(PRESET_BASELINE[layout])).toEqual(leafPaths(DEFAULT_TYPE_SETTINGS[layout]));
+    it(`${layout}: keeps preset edits isolated from the shared defaults`, () => {
+      const original = structuredClone(DEFAULT_TYPE_SETTINGS[layout]);
+      for (const { id } of SETUP_PRESETS) {
+        const settings = getPresetSettings(layout, id);
+        settings.selectors.gallery.selector = '#edited-gallery';
+        settings.flags.hideAr = true;
+      }
+      expect(DEFAULT_TYPE_SETTINGS[layout]).toEqual(original);
     });
     for (const preset of SETUP_PRESETS) {
-      it(`${layout}/${preset.id}: has complete baseline-compatible settings and round trips`, () => {
+      it(`${layout}/${preset.id}: keeps its settings and round trips`, () => {
         const settings = getPresetSettings(layout, preset.id);
+        expect(settings).toMatchSnapshot();
         if (preset.id === 'classic') {
           expect(settings.configurator.displayModeDesktop).toBe(layout === 'snap2' ? 'modal' : 'sheet');
           expect(settings.configurator.displayModeMobile).toBe('drawer');
         }
-        expect(leafPaths(settings)).toEqual(leafPaths(PRESET_BASELINE[layout]));
         expect(unsupportedSetupFeatures(settings)).toEqual([]);
-        const state = { layout, typeSettings: { ...PRESET_BASELINE, [layout]: settings } };
+        const state = { layout, typeSettings: { ...DEFAULT_TYPE_SETTINGS, [layout]: settings } };
         const payload = buildConfiguratorSetupPayload(state);
         expect(buildConfiguratorSetupPayload(buildFormStateFromInitialPayload(payload))).toEqual(payload);
         expect(JSON.stringify(payload)).not.toMatch(/images|apiKey|productLink|setupProgress|presetVersion/);
-        settings.flags.hideAr = true;
-        expect(getPresetSettings(layout, preset.id).flags.hideAr).toBe(false);
       });
     }
   }
@@ -51,13 +51,13 @@ describe('setup preset catalogue', () => {
     expect(result.configurator.variantDisplayDesktop).toBe('wizard');
     expect(result.configurator.variantHideOptionsCsv).toBe('Size,123');
     for (const key of ['selectors', 'flags', 'bed', 'stringReplacements'] as const) expect(result[key]).toEqual(current[key]);
-    expect(result.branding).toEqual({ ...current.branding, cssString: PRESET_BASELINE.bedConfigurator.branding.cssString });
+    expect(result.branding).toEqual({ ...current.branding, cssString: DEFAULT_TYPE_SETTINGS.bedConfigurator.branding.cssString });
     expect(result.style).toEqual({});
     expect(result.elementStyles).toEqual({});
     expect(JSON.stringify(current)).toBe(before);
   });
 
-  it('uses the frozen baseline for unconfirmed clients, but respects a known limited build', () => {
+  it('assumes legacy feature support for unconfirmed clients and respects a known limited build', () => {
     const overview = getPresetSettings('standard', 'overview');
     expect(unsupportedSetupFeatures(overview)).toEqual([]);
     const limited = { buildId: 'old-tested-build', supportedFeatures: LEGACY_SETUP_FEATURES.filter((id) => id !== 'variants:guided-overview') };
@@ -73,7 +73,7 @@ describe('setup preset catalogue', () => {
     const current = getPresetSettings('standard', 'in-page');
     const animations: ThemeButtonAnimation[] = [{ target: 'secondary', effect: 'underline', durationMs: 250, easing: 'ease', direction: 'right', source: 'assets/theme.css' }];
     current.branding.cssString = mergeThemeButtonAnimationCss('.old-layout { width: 300px; }', animations);
-    const payload = buildConfiguratorSetupPayload({ layout: 'standard', typeSettings: { ...PRESET_BASELINE, standard: current } });
+    const payload = buildConfiguratorSetupPayload({ layout: 'standard', typeSettings: { ...DEFAULT_TYPE_SETTINGS, standard: current } });
     const imported = buildFormStateFromInitialPayload(payload).typeSettings.standard;
     const changed = applySetupPreset('standard', 'guided', imported);
     expect(extractThemeButtonAnimations(changed.branding.cssString)).toEqual(animations);
@@ -83,7 +83,7 @@ describe('setup preset catalogue', () => {
   it('bed: has no configure button unless one was saved', () => {
     expect(DEFAULT_TYPE_SETTINGS.bedConfigurator.selectors).toEqual(DEFAULT_TYPE_SETTINGS.standard.selectors);
     for (const preset of SETUP_PRESETS) expect(getPresetSettings('bedConfigurator', preset.id).selectors.configureButton.enabled).toBe(false);
-    const fresh = buildConfiguratorSetupPayload({ layout: 'bedConfigurator', typeSettings: { ...PRESET_BASELINE } });
+    const fresh = buildConfiguratorSetupPayload({ layout: 'bedConfigurator', typeSettings: DEFAULT_TYPE_SETTINGS });
     expect((fresh.bedConfigurator.selectors as Record<string, unknown>).configureButton).toBeUndefined();
     // A store that really has the old button saved it explicitly, and gets it back.
     const saved = { ...fresh, bedConfigurator: { ...fresh.bedConfigurator, selectors: { ...fresh.bedConfigurator.selectors, configureButton: '#ov25-fullscreen-button' } } };

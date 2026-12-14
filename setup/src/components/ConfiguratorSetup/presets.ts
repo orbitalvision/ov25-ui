@@ -1,5 +1,4 @@
-import type { PreviewLayoutType, TypeSettings } from './types';
-import { PRESET_BASELINE } from './preset-baseline';
+import { DEFAULT_TYPE_SETTINGS, type PreviewLayoutType, type TypeSettings } from './types';
 import { isThemeStyleVariable } from './theme-style';
 import { extractThemeButtonAnimationBlock } from './button-animations';
 
@@ -27,9 +26,8 @@ export function getDefaultPresetId(layout: PreviewLayoutType): SetupPresetId {
 }
 
 export function getPresetSettings(layout: PreviewLayoutType, id: SetupPresetId): TypeSettings {
-  const settings = JSON.parse(JSON.stringify(PRESET_BASELINE[layout])) as TypeSettings;
+  const settings = structuredClone(DEFAULT_TYPE_SETTINGS[layout]);
   settings.carousel.autoCutouts = true;
-  settings.carousel.maxImagesDesktop = settings.carousel.maxImagesMobile = 10;
   const isSnap2 = layout === 'snap2';
   const c = settings.configurator;
   if (id === 'classic') {

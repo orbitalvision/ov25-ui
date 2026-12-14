@@ -4,7 +4,7 @@ import { LEGACY_SETUP_FEATURES, unsupportedSetupFeatures } from '../../setup/src
 import { applyThemeStyleProposal, compatibleThemeStyleProposal, ensureOverlayThemeContrast, validateThemeStyleProposal, THEME_STYLE_FEATURE, THEME_FONTS_FEATURE, type ThemeStyleProposal } from '../../setup/src/components/ConfiguratorSetup/theme-style';
 import { buildConfiguratorSetupPayload } from '../../setup/src/components/ConfiguratorSetup/serialize-config';
 import { buildFormStateFromInitialPayload } from '../../setup/src/components/ConfiguratorSetup/initial-config-from-payload';
-import { PRESET_BASELINE } from '../../setup/src/components/ConfiguratorSetup/preset-baseline';
+import { DEFAULT_TYPE_SETTINGS } from '../../setup/src/components/ConfiguratorSetup/types';
 import { extractThemeButtonAnimations, type ThemeButtonAnimation } from '../../setup/src/components/ConfiguratorSetup/button-animations';
 
 const proposal: ThemeStyleProposal = {
@@ -115,7 +115,7 @@ describe('theme styling contract', () => {
     expect(extractThemeButtonAnimations(applyThemeStyleProposal(applied, { ...proposal, animations: [] }).branding.cssString)).toEqual([]);
     const legacy = compatibleThemeStyleProposal({ ...proposal, animations });
     expect(legacy.animations).toEqual(animations);
-    const payload = buildConfiguratorSetupPayload({ layout: 'standard', typeSettings: { ...PRESET_BASELINE, standard: applied } });
+    const payload = buildConfiguratorSetupPayload({ layout: 'standard', typeSettings: { ...DEFAULT_TYPE_SETTINGS, standard: applied } });
     expect(JSON.stringify(payload)).not.toContain('"animations":');
     const imported = buildFormStateFromInitialPayload(payload).typeSettings.standard;
     expect(extractThemeButtonAnimations(imported.branding.cssString)).toEqual(animations);
@@ -159,7 +159,7 @@ describe('theme styling contract', () => {
 
   it('keeps saved semantic styles after import without editor provenance and enables the existing solid outline control', () => {
     const styled = applyThemeStyleProposal(getPresetSettings('standard', 'in-page'), { ...proposal, style: { ...proposal.style, '--ov25-highlight-color': '#302e25' } });
-    const payload = buildConfiguratorSetupPayload({ layout: 'standard', typeSettings: { ...PRESET_BASELINE, standard: styled } });
+    const payload = buildConfiguratorSetupPayload({ layout: 'standard', typeSettings: { ...DEFAULT_TYPE_SETTINGS, standard: styled } });
     const imported = buildFormStateFromInitialPayload(payload);
     const changed = applySetupPreset('standard', 'overview', imported.typeSettings.standard);
     expect(changed.style['--ov25-cta-color']).toBe('#302e25');
