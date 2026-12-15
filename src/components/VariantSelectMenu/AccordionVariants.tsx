@@ -38,8 +38,10 @@ export const AccordionVariants: React.FC<AccordionVariantsProps> = ({ mode, rese
     availableProductFilters,
     isMobile,
     isVariantsOpen,
+    isSnap2Mode,
     setActiveOptionId,
     expandToOptionIdOnOpen,
+    setExpandToOptionIdOnOpen,
     hidePricing,
     getString,
     getSelectedValueForOption,
@@ -142,10 +144,17 @@ export const AccordionVariants: React.FC<AccordionVariantsProps> = ({ mode, rese
   useEffect(() => {
     const justOpened = isVariantsOpen && !prevOpenRef.current;
     prevOpenRef.current = isVariantsOpen;
-    if (justOpened) {
+    if (mode === 'inline' && !isSnap2Mode) {
+      // Inline has no drawer-open transition. Consume the request once so a
+      // manual collapse sticks and the same button can reopen the section.
+      if (expandToOptionIdOnOpen && tabIds.includes(expandToOptionIdOnOpen)) {
+        setExpandedAccordion(expandToOptionIdOnOpen);
+        setExpandToOptionIdOnOpen(null);
+      }
+    } else if (justOpened) {
       setExpandedAccordion(expandToOptionIdOnOpen && tabIds.includes(expandToOptionIdOnOpen) ? expandToOptionIdOnOpen : null);
     }
-  }, [isVariantsOpen, expandToOptionIdOnOpen, tabIds]);
+  }, [mode, isSnap2Mode, isVariantsOpen, expandToOptionIdOnOpen, setExpandToOptionIdOnOpen, tabIds]);
 
   const handleAccordionClick = useCallback((optionId: string) => {
     const next = expandedAccordion === optionId ? null : optionId;

@@ -531,6 +531,7 @@ interface OV25UIContextType {
   skipNextDrawerCloseRef: React.MutableRefObject<boolean>;
   skipNextShareClickRef: React.MutableRefObject<boolean>;
   expandToOptionIdOnOpen: string | null;
+  setExpandToOptionIdOnOpen: React.Dispatch<React.SetStateAction<string | null>>;
   preloading: boolean;
   setPreloading: (preloading: boolean) => void;
   resetIframe: () => void;
@@ -3183,6 +3184,7 @@ export const OV25UIProvider: React.FC<{
     skipNextDrawerCloseRef,
     skipNextShareClickRef,
     expandToOptionIdOnOpen,
+    setExpandToOptionIdOnOpen,
     preloading,
     setPreloading,
     resetIframe: () => setIframeResetKey(prev => prev + 1),
