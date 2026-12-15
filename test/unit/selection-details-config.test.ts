@@ -336,14 +336,14 @@ describe('ConfiguratorSetup selection details', () => {
       },
     } as unknown as Partial<TypeSettings>;
 
-    const merged = mergeStoredTypeSettings(DEFAULT_TYPE_SETTINGS.standard, legacySettings);
+    const merged = mergeStoredTypeSettings('standard', legacySettings);
 
     expect(merged.configurator.selectionDetailsDisplayModeDesktop).toBe('none');
     expect(merged.configurator.selectionDetailsDisplayModeMobile).toBe('none');
   });
 
   it('keeps a layout omitted from legacy localStorage on none/none', () => {
-    const merged = mergeStoredTypeSettings(DEFAULT_TYPE_SETTINGS.snap2, {});
+    const merged = mergeStoredTypeSettings('snap2', {});
 
     expect(merged.configurator.selectionDetailsDisplayModeDesktop).toBe('none');
     expect(merged.configurator.selectionDetailsDisplayModeMobile).toBe('none');
@@ -358,7 +358,7 @@ describe('ConfiguratorSetup selection details', () => {
       },
     } as unknown as Partial<TypeSettings>;
 
-    const merged = mergeStoredTypeSettings(DEFAULT_TYPE_SETTINGS.standard, legacySettings);
+    const merged = mergeStoredTypeSettings('standard', legacySettings);
 
     expect(merged.configurator.selectionDetailsDisplayModeMobile).toBe('fullscreen');
   });

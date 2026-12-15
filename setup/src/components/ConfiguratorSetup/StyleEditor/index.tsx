@@ -9,13 +9,17 @@ import { STYLE_GROUPS } from '../../../lib/config/configurator-style-variables';
 import { OV25_VARIANT_RING_MODE_SOLID, OV25_VARIANT_THUMB_RING_MODE_VAR } from '../../../lib/config/variant-selection-style';
 import { formStringReplacementsToSerializable } from '../../../lib/string-replacements-config';
 import type { TypeSettings } from '../types';
+import { NEW_THEME_STYLE_VARIABLES } from '../theme-style';
 import { SectionHeader, SectionDivider, SwitchRow } from '../shared-ui';
 import { StyleControl } from './controls';
+import { FontSourcesEditor } from './FontSourcesEditor';
 import { ElementRuleBuilder } from './ElementRuleBuilder';
 import { StringReplacementsEditor } from './StringReplacementsEditor';
 
 interface StylePanelProps {
   currentSettings: TypeSettings;
+  /** Omitted for the full editor. Null means a legacy store with no saved settings. */
+  legacyStyleBaseline?: TypeSettings | null;
   updateSettings: <K extends keyof TypeSettings>(key: K, value: TypeSettings[K]) => void;
   updateNested: (section: keyof TypeSettings, key: string, value: unknown) => void;
 }
@@ -37,20 +41,26 @@ function CollapsibleGroup({ label, description, defaultOpen = true, children }: 
   );
 }
 
-export function StylePanel({ currentSettings, updateSettings, updateNested }: StylePanelProps) {
+export function StylePanel({ currentSettings, legacyStyleBaseline, updateSettings, updateNested }: StylePanelProps) {
+  const legacy = legacyStyleBaseline !== undefined;
   const hasOverrides = useMemo(() => {
     return (
-      Object.keys(currentSettings.style).length > 0 ||
+      Object.keys(currentSettings.style).some(key => !legacy || !NEW_THEME_STYLE_VARIABLES.has(key) || !legacyStyleBaseline?.style[key]) ||
+      Boolean(currentSettings.branding.fonts?.length && (!legacy || !legacyStyleBaseline?.branding.fonts?.length)) ||
       Object.keys(currentSettings.elementStyles).length > 0 ||
       formStringReplacementsToSerializable(currentSettings.stringReplacements) != null
     );
-  }, [currentSettings.style, currentSettings.elementStyles, currentSettings.stringReplacements]);
+  }, [currentSettings.style, currentSettings.elementStyles, currentSettings.stringReplacements, currentSettings.branding.fonts, legacy, legacyStyleBaseline]);
 
   const handleResetAll = useCallback(() => {
-    updateSettings('style', {});
+    // Reset editable styles and discard unsupported local additions without erasing
+    // hidden styles the store had already saved before a downgrade.
+    const retained = Object.entries(legacyStyleBaseline?.style ?? {}).filter(([key]) => NEW_THEME_STYLE_VARIABLES.has(key));
+    updateSettings('style', Object.fromEntries(retained));
     updateSettings('elementStyles', {});
     updateSettings('stringReplacements', {});
-  }, [updateSettings]);
+    updateNested('branding', 'fonts', legacyStyleBaseline?.branding.fonts ?? []);
+  }, [updateSettings, updateNested, legacyStyleBaseline]);
 
   const handleStyleChange = useCallback((variable: string, value: string) => {
     if (!value) {
@@ -173,10 +183,22 @@ export function StylePanel({ currentSettings, updateSettings, updateNested }: St
                     </p>
                   </div>
                 )}
-                {variantControls.map((v) => (
+                {!legacy && group.id === 'typography' && (
+                  <FontSourcesEditor
+                    fonts={currentSettings.branding.fonts}
+                    onChange={fonts => updateNested('branding', 'fonts', fonts)}
+                  />
+                )}
+                {variantControls.filter(v => !legacy || !NEW_THEME_STYLE_VARIABLES.has(v.variable)).map((v) => (
                   <div key={v.variable} className="space-y-2.5">
                     <StyleControl
                       variable={v}
+                      fontOptions={legacy ? undefined : currentSettings.branding.fonts?.map(font => ({
+                        value: currentSettings.style[v.variable]?.split(',')[0].replace(/['"]/g, '').trim() === font.family
+                          ? currentSettings.style[v.variable]
+                          : `'${font.family}', sans-serif`,
+                        label: font.family,
+                      }))}
                       value={currentSettings.style[v.variable]}
                       onChange={(val) => handleStyleChange(v.variable, val)}
                     />

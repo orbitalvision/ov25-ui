@@ -1,0 +1,1053 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`setup preset catalogue > bedConfigurator/classic: keeps its settings and round trips 1`] = `
+{
+  "bed": {
+    "allowNoneBase": true,
+    "allowNoneHeadboard": true,
+    "allowNoneMattress": true,
+    "filterMatchingSizeBase": false,
+    "filterMatchingSizeHeadboard": false,
+    "filterMatchingSizeMattress": false,
+  },
+  "branding": {
+    "cssString": "ov25-selection-thumbnail: bg-white;",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "stacked",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "sheet",
+    "displayModeMobile": "drawer",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "tree",
+    "variantDisplayMobile": "list",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > bedConfigurator/guided: keeps its settings and round trips 1`] = `
+{
+  "bed": {
+    "allowNoneBase": true,
+    "allowNoneHeadboard": true,
+    "allowNoneMattress": true,
+    "filterMatchingSizeBase": false,
+    "filterMatchingSizeHeadboard": false,
+    "filterMatchingSizeMattress": false,
+  },
+  "branding": {
+    "cssString": "ov25-selection-thumbnail: bg-white;",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "carousel",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "modal",
+    "displayModeMobile": "modal",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "wizard",
+    "variantDisplayMobile": "wizard",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > bedConfigurator/in-page: keeps its settings and round trips 1`] = `
+{
+  "bed": {
+    "allowNoneBase": true,
+    "allowNoneHeadboard": true,
+    "allowNoneMattress": true,
+    "filterMatchingSizeBase": false,
+    "filterMatchingSizeHeadboard": false,
+    "filterMatchingSizeMattress": false,
+  },
+  "branding": {
+    "cssString": "ov25-selection-thumbnail: bg-white;",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "carousel",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "inline-sticky",
+    "displayModeMobile": "inline-sticky",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "list",
+    "variantDisplayMobile": "list",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > bedConfigurator/overview: keeps its settings and round trips 1`] = `
+{
+  "bed": {
+    "allowNoneBase": true,
+    "allowNoneHeadboard": true,
+    "allowNoneMattress": true,
+    "filterMatchingSizeBase": false,
+    "filterMatchingSizeHeadboard": false,
+    "filterMatchingSizeMattress": false,
+  },
+  "branding": {
+    "cssString": "ov25-selection-thumbnail: bg-white;",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "stacked",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "inline-sticky",
+    "displayModeMobile": "inline-sticky",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "guided-overview",
+    "variantDisplayMobile": "guided-overview",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > snap2/classic: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "none",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "none",
+  },
+  "configurator": {
+    "displayModeDesktop": "modal",
+    "displayModeMobile": "drawer",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "tree",
+    "variantDisplayMobile": "list",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": true,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": false,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > snap2/guided: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "none",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "none",
+  },
+  "configurator": {
+    "displayModeDesktop": "modal",
+    "displayModeMobile": "modal",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "wizard",
+    "variantDisplayMobile": "wizard",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": true,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": false,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > snap2/in-page: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "carousel",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "inline",
+    "displayModeMobile": "inline",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "accordion",
+    "variantDisplayMobile": "accordion",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > snap2/overview: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "stacked",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "inline",
+    "displayModeMobile": "inline",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "guided-overview",
+    "variantDisplayMobile": "guided-overview",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > standard/classic: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "stacked",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "sheet",
+    "displayModeMobile": "drawer",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "tree",
+    "variantDisplayMobile": "list",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > standard/guided: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "carousel",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "inline-sticky",
+    "displayModeMobile": "inline-sticky",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "wizard",
+    "variantDisplayMobile": "wizard",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > standard/in-page: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "carousel",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "inline-sticky",
+    "displayModeMobile": "inline-sticky",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "list",
+    "variantDisplayMobile": "list",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
+
+exports[`setup preset catalogue > standard/overview: keeps its settings and round trips 1`] = `
+{
+  "branding": {
+    "cssString": "",
+    "hideLogo": false,
+    "logoURL": "",
+    "mobileLogoURL": "",
+  },
+  "carousel": {
+    "autoCutouts": true,
+    "desktop": "stacked",
+    "maxImagesDesktop": 10,
+    "maxImagesMobile": 10,
+    "mobile": "carousel",
+  },
+  "configurator": {
+    "displayModeDesktop": "inline-sticky",
+    "displayModeMobile": "inline-sticky",
+    "selectionDetailsDisplayModeDesktop": "tooltip",
+    "selectionDetailsDisplayModeMobile": "fullscreen",
+    "snap2ModulePositionDesktop": "right",
+    "snap2ModulePositionMobile": "right",
+    "snap2VariantPositionDesktop": "right",
+    "snap2VariantPositionMobile": "right",
+    "triggerStyleDesktop": "single-button",
+    "triggerStyleMobile": "single-button",
+    "useSimpleVariantsSelector": true,
+    "variantDisplayDesktop": "guided-overview",
+    "variantDisplayMobile": "guided-overview",
+    "variantHideOptionsCsv": "",
+  },
+  "elementStyles": {},
+  "flags": {
+    "autoOpen": false,
+    "deferThreeD": false,
+    "disableAddToCart": false,
+    "disableBuyNow": false,
+    "forceMobile": false,
+    "hideAr": false,
+    "hideGestureHint": false,
+    "hidePricing": false,
+    "showOptional": false,
+  },
+  "selectors": {
+    "configureButton": {
+      "enabled": false,
+      "replace": false,
+      "selector": "[data-ov25-configure-button]",
+    },
+    "gallery": {
+      "enabled": true,
+      "replace": true,
+      "selector": ".configurator-container",
+    },
+    "initialiseMenu": {
+      "enabled": false,
+      "replace": true,
+      "selector": "#ov25-initialise-menu",
+    },
+    "name": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#name",
+    },
+    "price": {
+      "enabled": true,
+      "replace": true,
+      "selector": "#price",
+    },
+    "swatches": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-swatches",
+    },
+    "variants": {
+      "enabled": true,
+      "replace": false,
+      "selector": "#ov25-controls",
+    },
+  },
+  "stringReplacements": {},
+  "style": {},
+}
+`;
