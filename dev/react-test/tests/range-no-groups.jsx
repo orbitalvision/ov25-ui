@@ -7,7 +7,7 @@ const DEV_RETAILER_APIKEY = import.meta.env.VITE_DEV_RETAILER_APIKEY;
 
 const config = /** @type {import('ov25-ui').InjectConfiguratorInput} */ ({
   apiKey: () => DEV_RETAILER_APIKEY,
-  productLink: () => 'range/934',
+  productLink: () => 'range/219',
   selectors: {
     gallery: { selector: '.configurator-container', replace: true },
     variants: '#ov25-controls',
@@ -33,7 +33,7 @@ function App() {
   return (
     <TestPageLayout
       title="Range - No Groups"
-      description="Ashley Manor - Ponti range"
+      description="Demo Manufacturer - Coniston range"
       injectConfig={config}
     />
   );
