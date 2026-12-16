@@ -5,6 +5,10 @@ import path from 'path';
 import { viewportMatrixPlugin } from './plugins/viewport-matrix.js';
 
 const testPages = [
+  'cart-thumbnail',
+  'snap2-in-gallery',
+  'sticky-mobile-loading-regression',
+  'variants-only-sheet',
   'configure-button-only',
   'configure-button-modal',
   'single-product-gallery',
@@ -127,9 +131,20 @@ function watchLinkedPackagesReload() {
   };
 }
 
+const fixtureToolbar = {
+  name: 'fixture-toolbar',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html, ctx) {
+      if (!ctx.path.startsWith('/tests/') || !ctx.path.endsWith('.html')) return;
+      return html.replace('</body>', '<script type="module" src="/src/fixture-toolbar.js"></script></body>');
+    },
+  },
+};
+
 export default defineConfig({
   envDir: path.resolve(__dirname, '../..'),
-  plugins: [tailwindcss(), react(), watchLinkedPackagesReload(), viewportMatrixPlugin()],
+  plugins: [fixtureToolbar, tailwindcss(), react(), watchLinkedPackagesReload(), viewportMatrixPlugin()],
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: {

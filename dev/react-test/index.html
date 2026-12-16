@@ -205,20 +205,22 @@
         <li class="checklist-item" data-id="multiple-standard-configurators-with-variants"><div class="item-row"><div class="check-cell cb-mobile" data-mode="mobile" tabindex="0"></div><div class="check-cell cb-desktop" data-mode="desktop" tabindex="0"></div><a href="tests/multiple-standard-configurators-with-variants.html" >Multiple standard + variants</a></div><div class="comment-block"><textarea placeholder="Add comment..." rows="2"></textarea><button type="button" class="comment-close" aria-label="Remove comment">×</button></div></li>
         <li class="checklist-item" data-id="multiple-standard-configurators-inline-variants"><div class="item-row"><div class="check-cell cb-mobile" data-mode="mobile" tabindex="0"></div><div class="check-cell cb-desktop" data-mode="desktop" tabindex="0"></div><a href="tests/multiple-standard-configurators-inline-variants.html" >Multiple standard + inline</a></div><div class="comment-block"><textarea placeholder="Add comment..." rows="2"></textarea><button type="button" class="comment-close" aria-label="Remove comment">×</button></div></li>
       </ul>
+
+      <div class="checklist-section">Additional fixtures</div>
+      <ul class="checklist">
+        <li class="checklist-item" data-id="bed-configurator-diamond"><div class="item-row"><div class="check-cell cb-mobile" data-mode="mobile" tabindex="0"></div><div class="check-cell cb-desktop" data-mode="desktop" tabindex="0"></div><a href="tests/bed-configurator-diamond.html" >Bed configurator (Diamond)</a></div><div class="comment-block"><textarea placeholder="Add comment..." rows="2"></textarea><button type="button" class="comment-close" aria-label="Remove comment">×</button></div></li>
+        <li class="checklist-item" data-id="snap2-in-gallery"><div class="item-row"><div class="check-cell cb-mobile" data-mode="mobile" tabindex="0"></div><div class="check-cell cb-desktop" data-mode="desktop" tabindex="0"></div><a href="tests/snap2-in-gallery.html" >Snap2 in-gallery</a></div><div class="comment-block"><textarea placeholder="Add comment..." rows="2"></textarea><button type="button" class="comment-close" aria-label="Remove comment">×</button></div></li>
+        <li class="checklist-item" data-id="sticky-mobile-loading-regression"><div class="item-row"><div class="check-cell cb-mobile" data-mode="mobile" tabindex="0"></div><div class="check-cell cb-desktop" data-mode="desktop" tabindex="0"></div><a href="tests/sticky-mobile-loading-regression.html" >Mobile sticky loading regression</a></div><div class="comment-block"><textarea placeholder="Add comment..." rows="2"></textarea><button type="button" class="comment-close" aria-label="Remove comment">×</button></div></li>
+        <li class="checklist-item" data-id="responsive-layout-matrix"><div class="item-row"><div class="check-cell cb-mobile" data-mode="mobile" tabindex="0"></div><div class="check-cell cb-desktop" data-mode="desktop" tabindex="0"></div><a href="tests/responsive-layout-matrix.html" >Responsive layout matrix</a></div><div class="comment-block"><textarea placeholder="Add comment..." rows="2"></textarea><button type="button" class="comment-close" aria-label="Remove comment">×</button></div></li>
+      </ul>
     </div>
     </div>
-    <script>
+    <script type="module">
+      import { STORAGE_KEY, readChecklist, toState, toggleResult } from './src/checklist.js';
       (function() {
-        const STORAGE_KEY = 'ov25-test-checklist';
-        function toState(v) {
-          if (v === 'pass' || v === 'fail') return v;
-          if (v === true) return 'pass';
-          if (v === false) return 'fail';
-          return '';
-        }
         function load() {
           try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            const saved = readChecklist();
             document.querySelectorAll('.checklist-item').forEach(el => {
               const id = el.dataset.id;
               const data = saved[id] || {};
@@ -250,7 +252,7 @@
               });
 
               function saveComment() {
-                const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                const all = readChecklist();
                 all[id] = all[id] || {};
                 const val = textarea.value.trim();
                 all[id].comment = val || undefined;
@@ -277,16 +279,7 @@
 
               function handleClick(cell, key) {
                 return function(e) {
-                  const state = cell.dataset.state;
-                  const next = e.shiftKey ? 'fail' : 'pass';
-                  cell.dataset.state = (state === next ? '' : next);
-                  const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-                  all[id] = all[id] || {};
-                  const val = cell.dataset.state || undefined;
-                  all[id][key] = val;
-                  if (!val) delete all[id][key];
-                  if (Object.keys(all[id]).length === 0) delete all[id];
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+                  cell.dataset.state = toggleResult(id, key, e.shiftKey ? 'fail' : 'pass');
                   updateReviewedClass(el, cbMobile, cbDesktop);
                 };
               }
@@ -317,41 +310,21 @@
         document.getElementById('reset-btn').addEventListener('click', reset);
         load();
 
-        (function viewportSwitcher() {
-          const params = new URLSearchParams(window.location.search);
-          if (params.get('viewport') === 'mobile') {
-            document.getElementById('viewport-switcher').style.display = 'none';
-            return;
-          }
-          const VP_KEY = 'ov25-viewport-mode';
-          const switcher = document.getElementById('viewport-switcher');
-          const wrap = document.getElementById('mobile-preview-wrap');
-          const content = document.getElementById('page-content');
-          const btnM = document.getElementById('vp-mobile');
-          const btnD = document.getElementById('vp-desktop');
-          const iframe = document.getElementById('mobile-preview-iframe');
-          function getMode() { try { const s = localStorage.getItem(VP_KEY); return s === 'mobile' ? 'mobile' : 'desktop'; } catch (_) { return 'desktop'; } }
-          function setMode(mode) {
-            try { localStorage.setItem(VP_KEY, mode); } catch (_) {}
-            const isMobile = mode === 'mobile';
-            wrap.classList.toggle('visible', isMobile);
-            content.classList.toggle('hidden', isMobile);
-            btnM.setAttribute('aria-pressed', isMobile);
-            btnD.setAttribute('aria-pressed', !isMobile);
-            btnM.classList.toggle('active', isMobile);
-            btnD.classList.toggle('active', !isMobile);
-            if (isMobile) {
-              const embed = window.location.pathname + (window.location.search || '');
-              iframe.src = window.location.origin + '/mobile-preview.html?embed=' + encodeURIComponent(embed);
-            } else {
-              iframe.src = 'about:blank';
-            }
-          }
-          btnM.addEventListener('click', () => setMode('mobile'));
-          btnD.addEventListener('click', () => setMode('desktop'));
-          setMode(getMode());
-          switcher.style.display = 'flex';
-        })();
+        function refreshResults() {
+          const saved = readChecklist();
+          document.querySelectorAll('.checklist-item').forEach(el => {
+            const data = saved[el.dataset.id] || {};
+            const mobile = el.querySelector('.cb-mobile');
+            const desktop = el.querySelector('.cb-desktop');
+            mobile.dataset.state = toState(data.mobile);
+            desktop.dataset.state = toState(data.desktop);
+            updateReviewedClass(el, mobile, desktop);
+          });
+        }
+        window.addEventListener('pageshow', refreshResults);
+        window.addEventListener('storage', event => {
+          if (event.key === STORAGE_KEY || event.key === null) refreshResults();
+        });
       })();
     </script>
   </body>

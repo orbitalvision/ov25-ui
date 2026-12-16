@@ -1,0 +1,59 @@
+:host {
+  all: initial;
+  position: fixed;
+  z-index: 2147483647;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 12px/1.2 system-ui, sans-serif;
+  color: #273448;
+}
+nav, div, span, a, button { display: flex; align-items: center; }
+nav {
+  background: #fff;
+  padding: 4px;
+  border: 1px solid #d8dfe8;
+  border-radius: 14px;
+  box-shadow: 0 2px 5px #13254112, 0 6px 22px #13254117;
+  white-space: nowrap;
+}
+a, button {
+  justify-content: center;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#count { width: auto; padding: 0 5px; font-variant-numeric: tabular-nums; }
+div, #fold { margin-left: 4px; }
+div::before { content: ''; height: 19px; width: 1px; background: #dfe5ec; }
+span { gap: 5px; margin: 0 7px 0 11px; text-transform: capitalize; }
+b { font-weight: 550; }
+a[aria-disabled] { opacity: .28; pointer-events: none; }
+@media (hover:hover) {
+  a:hover, button:hover { background: #eef2f7; }
+  [data-result=pass]:hover { color: #087449; background: #dcfce7; }
+  [data-result=fail]:hover { color: #b42334; background: #ffe4e6; }
+}
+[aria-pressed=true] { color: white; background: #087449; }
+[data-result=fail][aria-pressed=true] { background: #bd273d; }
+:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+:host([minimized]) nav > :not(#fold) { display: none; }
+:host([minimized]) { top: env(safe-area-inset-top, 0px); }
+:host([minimized]) nav { padding: 0; border-radius: 0 0 12px 12px; }
+:host([minimized]) #fold { margin: 0; width: 44px; height: 24px; transform: rotate(180deg); }
+@media (max-width: 600px) {
+  b { display: none; }
+  span { margin: 0 2px 0 5px; }
+  div, #fold { margin-left: 1px; }
+  a, button { width: min(9vw, 36px); height: 36px; }
+  #count { padding: 0 2px; font-size: 11px; }
+}
