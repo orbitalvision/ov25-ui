@@ -2,6 +2,7 @@ import * as React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ConfiguratorSetup from '../../setup/src/components/ConfiguratorSetup';
+import { LEGACY_SETUP_FEATURES } from '../../setup/src/components/ConfiguratorSetup/compatibility';
 import { PresetCards } from '../../setup/src/components/ConfiguratorSetup/PresetCards';
 import { buildFormStateFromInitialPayload } from '../../setup/src/components/ConfiguratorSetup/initial-config-from-payload';
 import type { PreviewLayoutType } from '../../setup/src/components/ConfiguratorSetup/types';
@@ -235,17 +236,69 @@ describe('ConfiguratorSetup preview layout reporting', () => {
     expect(screen.queryByTitle('Configurator preview')).not.toBeInTheDocument();
   });
 
+  const shopifyButtons = { supportedFeatures: [...LEGACY_SETUP_FEATURES, 'settings:hide-native-purchase-buttons-v1'] };
+
+  it('keeps native buttons on legacy saves and remembers an explicit choice', () => {
+    const onSave = vi.fn();
+    const props = {
+      hidePreview: true, compatibility: shopifyButtons, onSave,
+      guidedSelection: { layout: 'standard' as const, preset: 'in-page' as const },
+      initialConfig: { standard: { flags: { hidePricing: false } } },
+    };
+    const view = render(<ConfiguratorSetup {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced setup' }));
+    const toggle = screen.getByRole('switch', { name: 'Hide duplicate Shopify buttons' });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const saved = onSave.mock.calls[0][0];
+    expect(saved.standard.flags.hideNativePurchaseButtons).toBe(false);
+    expect(saved.snap2.flags.hideNativePurchaseButtons).toBeUndefined();
+    view.unmount();
+    localStorage.clear();
+    render(<ConfiguratorSetup {...props} initialConfig={saved} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced setup' }));
+    expect(screen.getByRole('switch', { name: 'Hide duplicate Shopify buttons' })).not.toBeChecked();
+  });
+
+  it('keeps the chat request to restore Shopify buttons in the preview and saved settings', () => {
+    const onSave = vi.fn();
+    const refresh = vi.fn();
+    render(<ConfiguratorSetup compatibility={shopifyButtons} onSave={onSave}
+      guidedSelection={{ layout: 'standard', preset: 'in-page', resume: true }}
+      initialConfig={{ standard: { flags: { hideNativePurchaseButtons: true } } }}
+      themeStyling={{ contextKey: 'theme', onRequest: vi.fn() }}
+      renderStorefrontTools={({ page, request, onRuntimeConfigChange }) => {
+        const current = request.payload[request.activeLayout];
+        return <>{page?.advancedActions}<button onClick={() => refresh(onRuntimeConfigChange({
+          ...current, flags: { ...current.flags, hideNativePurchaseButtons: false },
+        }))}>Restore Shopify buttons</button></>;
+      }}
+    />);
+    fireEvent.click(screen.getByRole('button', { name: 'Restore Shopify buttons' }));
+    expect(refresh.mock.calls[0][0].payload.standard.flags.hideNativePurchaseButtons).toBe(false);
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced setup' }));
+    expect(screen.getByRole('switch', { name: 'Hide duplicate Shopify buttons' })).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave.mock.calls[0][0].standard.flags.hideNativePurchaseButtons).toBe(false);
+  });
+
   it('fills the tab opened by the earlier click once the automatic match is applied', async () => {
     const source = { id: 'test', label: 'Redesign', kind: 'shopify-theme' as const, fingerprint: 'abc', files: [] };
     const proposal = { schemaVersion: 1 as const, source, summary: 'Test', style: { '--ov25-text-color': '#123456' }, palette: [], warnings: [], generatedAt: '2026-10-27T12:00:00.000Z', method: 'source' as const };
     const onRequest = vi.fn();
-    render(<ConfiguratorSetup
+    render(<ConfiguratorSetup compatibility={shopifyButtons}
       guidedSelection={{ layout: 'standard', preset: 'in-page' }} guidedAutoMatch
       themeStyling={{ contextKey: 'theme', onRequest: vi.fn().mockResolvedValue(proposal) }}
       livePreview={{ availability: 'supported', onRequest, hasPreparedWindow: () => true }}
     />);
     await waitFor(() => expect(onRequest).toHaveBeenCalledOnce());
     expect(onRequest.mock.calls[0][0].activeLayout).toBe('standard');
+    expect(onRequest.mock.calls[0][0].payload.standard.flags.hideNativePurchaseButtons).toBe(true);
+    expect(onRequest.mock.calls[0][0].payload.snap2.flags.hideNativePurchaseButtons).toBeUndefined();
     expect(JSON.stringify(onRequest.mock.calls[0][0].payload)).toContain('#123456');
     expect(screen.getByRole('button', { name: /Preview site/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /Advanced setup/ })).toBeEnabled();

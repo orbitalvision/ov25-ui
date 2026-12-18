@@ -62,6 +62,13 @@ const SAVED_CONFIG = {
   }
 };
 
+// Mirrors shopify-plugin's release-manifest.json supportedFeatures.
+const NATIVE_BUTTON_BUILD_FEATURES = ['settings:legacy-2026-09-29', 'layout:inline', 'layout:inline-sticky', 'layout:sheet', 'layout:modal', 'layout:drawer', 'layout:variants-only-sheet',
+  'variants:tree', 'variants:list', 'variants:tabs', 'variants:accordion', 'variants:wizard', 'variants:guided-overview',
+  'selection-details:tooltip', 'selection-details:sheet', 'selection-details:modal', 'selection-details:fullscreen',
+  'gallery:carousel', 'gallery:stacked', 'gallery:auto-cutouts', 'placement:theme-selectors-v1', 'settings:theme-overrides-v1',
+  'settings:hide-native-purchase-buttons-v1', 'styling:theme-v1', 'branding:fonts-v1'];
+
 function App() {
   const params = new URLSearchParams(window.location.search);
   const fresh = params.has('fresh');
@@ -87,6 +94,8 @@ function App() {
     <ConfiguratorSetup
       draftKey={`fixture:${advancedOnly ? 'advanced' : guided ?? 'picker'}:${params.has('themes') ? 'themes' : 'default'}:${params.get('fresh') ?? 'saved'}`}
       advancedOnly={advancedOnly}
+      // `&nativeButtons`: report a plugin build that supports hiding duplicate Shopify buttons.
+      compatibility={params.has('nativeButtons') ? { buildId: 'fixture', supportedFeatures: NATIVE_BUTTON_BUILD_FEATURES } : undefined}
       guidedSelection={guided ? { layout: guided, preset: guided === 'snap2' ? 'classic' : 'in-page' } : undefined}
       onPreviewLayoutChange={setLayout}
       saveSlot={guided ? { container: footer } : undefined}

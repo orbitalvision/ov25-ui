@@ -68,6 +68,8 @@ export interface TypeSettings {
     hidePricing: boolean;
     disableAddToCart: boolean;
     disableBuyNow: boolean;
+    /** Shopify only. Absent on legacy saves, which leave native buttons alone. */
+    hideNativePurchaseButtons?: boolean;
     hideAr: boolean;
     hideGestureHint: boolean;
     deferThreeD: boolean;

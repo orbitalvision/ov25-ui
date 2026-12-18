@@ -33,6 +33,7 @@ interface ConfigPanelProps {
   onSave?: (payload: ConfiguratorSetupPayload) => void;
   hideSaveButton?: boolean;
   storefrontIntegration?: StorefrontIntegrationConfig;
+  supportsNativeButtons?: boolean;
   hideProductType?: boolean;
   saveDisabled?: boolean;
   /**
@@ -329,7 +330,7 @@ function SelectorControl({
   );
 }
 
-export function ConfigPanel({ formState, currentSettings, legacyStyleBaseline, setLayout, updateSettings, updateNested, getExportJson, onSave, hideSaveButton, storefrontIntegration, hideProductType, saveDisabled, selectorThemes, initialSelectorThemeId, lockToCurrentTheme }: ConfigPanelProps) {
+export function ConfigPanel({ supportsNativeButtons, formState, currentSettings, legacyStyleBaseline, setLayout, updateSettings, updateNested, getExportJson, onSave, hideSaveButton, storefrontIntegration, hideProductType, saveDisabled, selectorThemes, initialSelectorThemeId, lockToCurrentTheme }: ConfigPanelProps) {
   const isSnap2 = formState.layout === 'snap2';
   const isBed = formState.layout === 'bedConfigurator';
   const showSnap2DesktopPositionControls = isSnap2 && currentSettings.configurator.displayModeDesktop === 'modal';
@@ -631,11 +632,17 @@ export function ConfigPanel({ formState, currentSettings, legacyStyleBaseline, s
               title="Behaviour"
               description="Fine-tune loading, commerce controls, visibility, and responsive overrides."
             >
+              {supportsNativeButtons && <div className="space-y-1">
+                <SwitchRow label="Hide duplicate Shopify buttons"
+                  checked={currentSettings.flags.hideNativePurchaseButtons === true}
+                  onCheckedChange={value => updateNested('flags', 'hideNativePurchaseButtons', value)} />
+                <p className="text-xs text-muted-foreground">Hide Shopify’s Add to cart or accelerated checkout buttons only while the matching OV25 button is available.</p>
+              </div>}
               {FLAG_TOGGLES.map(({ key, label }) => (
                 <SwitchRow
                   key={key}
                   label={label}
-                  checked={currentSettings.flags[key]}
+                  checked={currentSettings.flags[key] === true}
                   onCheckedChange={(v) => updateNested('flags', key, v)}
                 />
               ))}

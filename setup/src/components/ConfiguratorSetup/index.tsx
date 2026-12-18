@@ -285,6 +285,7 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
   }, [activeScreen, setup.hasHydrated, formState.layout, onboarding]);
 
   useEffect(() => { setScreen(null); setSelectedPreset(getDefaultPresetId(formState.layout)); setConfirmReplacement(false); }, [setup.hydrationKey, formState.layout]);
+  const supportsNativeButtons = props.compatibility?.supportedFeatures.includes('settings:hide-native-purchase-buttons-v1') === true;
   const guidedApplied = useRef<string | undefined>(undefined);
   useEffect(() => {
     const selection = props.guidedSelection;
@@ -305,9 +306,9 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
     }
     setGuidedError(undefined);
     // Preserve edits when the user returns to this step with the same preset, or reopens a finished type.
-    if (!selection.resume && progress?.presetId !== selection.preset) setup.applyPreset(selection.preset, !!props.themeStyling);
+    if (!selection.resume && progress?.presetId !== selection.preset) setup.applyPreset(selection.preset, !!props.themeStyling, supportsNativeButtons && !setup.initialSettings);
     setScreen(props.themeStyling ? 'theme' : 'summary');
-  }, [setup.hasHydrated, setup.hydrationKey, setup.setLayout, setup.applyPreset, setup.initialSettings, formState.layout, progress, currentSettings, props.compatibility, props.themeStyling, props.guidedSelection?.layout, props.guidedSelection?.preset, props.guidedSelection?.resume]);
+  }, [setup.hasHydrated, setup.hydrationKey, setup.setLayout, setup.applyPreset, setup.initialSettings, formState.layout, progress, currentSettings, props.compatibility, props.themeStyling, props.guidedSelection?.layout, props.guidedSelection?.preset, props.guidedSelection?.resume, supportsNativeButtons]);
 
   const setLayout = (layout: PreviewLayoutType) => {
     if (layout === formState.layout) return;
@@ -510,6 +511,7 @@ export default function ConfiguratorSetup(props: ConfiguratorSetupProps) {
             <Button variant="ghost" size="sm" onClick={changePreset}>Change preset</Button>
           </div>}
           <ConfigPanel
+            supportsNativeButtons={supportsNativeButtons}
             legacyStyleBaseline={advancedOnly ? savedSettings?.[formState.layout] ?? null : undefined}
             selectorThemes={selectorThemes?.themes}
             initialSelectorThemeId={selectorThemes?.currentThemeId}
