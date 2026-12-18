@@ -232,10 +232,12 @@ export function useConfiguratorSetup(overrides?: ConfiguratorSetupOverrides) {
     [],
   );
 
-  const applyPreset = useCallback((id: SetupPresetId, reviewTheme = false) => {
+  const applyPreset = useCallback((id: SetupPresetId, reviewTheme = false, hideNativePurchaseButtons = false) => {
     setFormState((prev) => {
       const previousProgress = prev.setupProgress?.[prev.layout];
       const next = applySetupPreset(prev.layout, id, previousProgress?.configured ? prev.typeSettings[prev.layout] : undefined, !!previousProgress?.themeStyle);
+      // Seed only a fresh guided draft. Keep the merchant's choice across later preset changes.
+      if (hideNativePurchaseButtons && !previousProgress?.configured) next.flags.hideNativePurchaseButtons = true;
       return {
         ...prev,
         typeSettings: { ...prev.typeSettings, [prev.layout]: next },

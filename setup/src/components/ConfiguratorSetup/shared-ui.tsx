@@ -27,7 +27,7 @@ export function Row({ label, children }: { label: string; children: React.ReactN
 export function SwitchRow({ label, checked, onCheckedChange }: { label: string; checked: boolean; onCheckedChange: (v: boolean) => void }) {
   return (
     <Row label={label}>
-      <Switch checked={checked} onCheckedChange={onCheckedChange} />
+      <Switch aria-label={label} checked={checked} onCheckedChange={onCheckedChange} />
     </Row>
   );
 }

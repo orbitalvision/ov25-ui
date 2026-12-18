@@ -161,6 +161,8 @@ export function buildSerializableConfig(
       hidePricing: settings.flags.hidePricing,
       disableAddToCart: settings.flags.disableAddToCart,
       disableBuyNow: settings.flags.disableBuyNow,
+      ...(typeof settings.flags.hideNativePurchaseButtons === 'boolean'
+        ? { hideNativePurchaseButtons: settings.flags.hideNativePurchaseButtons } : {}),
       hideAr: settings.flags.hideAr,
       hideGestureHint: settings.flags.hideGestureHint,
       deferThreeD: settings.flags.deferThreeD,
